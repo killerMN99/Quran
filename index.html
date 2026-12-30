@@ -867,5 +867,39 @@ $('wgps').onclick=useGPSLocation;
 new MutationObserver(whiteDays).observe($('current-city-display'),{childList:true,characterData:true,subtree:true});
 whiteDays();
 </script>
+<script>
+document.head.append(h(`<style>
+#surah-list{padding:0}
+#surah-list .srow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;width:100%;padding:14px 12px;border-bottom:1.5px solid #2E9E6B55;text-align:right}
+#surah-list .srow:nth-child(even){background:#2E9E6B12}
+.snum{width:42px;height:42px;border:2px solid #2E9E6B;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px}
+.sname{font-family:'Amiri Quran',Amiri,serif;font-size:28px;line-height:2}
+.scount{font-size:15px;font-weight:700;border-right:1.5px solid #2E9E6B55;padding-right:10px;min-width:70px;text-align:center}
+#sheet.wide{width:98%;max-width:640px;max-height:92vh;padding:10px}
+.imsak{width:100%;border-collapse:collapse;text-align:center;font-size:18px}
+.imsak th,.imsak td{border:1.5px solid #2E9E6B66;padding:10px 4px}
+.imsak th{background:#17714A;color:#fff;position:sticky;top:-10px}
+.imsak tr:nth-child(even) td{background:#2E9E6B18}
+.imsak td b{font-size:21px}
+</style>`));
+
+filterSurahs=()=>{const plain=s=>s.normalize('NFD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/ٱ/g,'ا'),q=plain($('surah-search').value.trim());
+  $('surah-list').innerHTML=surahs.filter(s=>!q||plain(s.name).includes(q)||String(s.number)===q).map(s=>`<button class="srow" onclick="openSurah(${s.number})"><span class="snum">${s.number}</span><span class="sname">${s.name}</span><span class="scount">${s.numberOfAyahs} آية</span></button>`).join('')};
+if(surahs.length)filterSurahs();
+
+$('sheet').addEventListener('close',()=>$('sheet').classList.remove('wide'));
+const t12=t=>{const [a,b]=t.slice(0,5).split(':');return `${a%12||12}:${b}`};
+$('ramadan').onclick=async()=>{sheet('<p>جارٍ التحميل</p>');$('sheet').classList.add('wide');try{
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()),v=t=>parseInt(p.find(x=>x.type===t).value);
+  const y=v('year')+(v('month')>9?1:0);
+  const d=(await get(`https://api.aladhan.com/v1/hijriCalendar/${y}/9?latitude=${place[1]}&longitude=${place[2]}&method=3`)).data;
+  sheet(`<p class="text-xl font-extrabold text-center">إمساكية رمضان ${y}</p><p class="text-center text-sm">${place[0]}. التواريخ حسابية وقد تختلف بحسب رؤية الهلال.</p><table class="imsak"><tr><th>رمضان</th><th>اليوم</th><th>الإمساك<br>صباحًا</th><th>الإفطار<br>مساءً</th></tr>${d.map(x=>{const [dd,mm,yy]=x.date.gregorian.date.split('-'),g=new Date(yy,mm-1,dd);return `<tr><td><b>${+x.date.hijri.day}</b></td><td>${g.toLocaleDateString('ar-IQ',{weekday:'long'})}<br><small>${+dd}/${+mm}</small></td><td><b>${t12(x.timings.Imsak)}</b></td><td><b>${t12(x.timings.Maghrib)}</b></td></tr>`}).join('')}</table>`)}catch{sheet('<p>تعذّر جلب الإمساكية</p>')}};
+
+const MORE=[
+['صلاة العيد',['ركعتان بلا أذان ولا إقامة (مسلم 887)، ووقتها بعد ارتفاع الشمس إلى قبيل الظهر.','في الأولى: بعد تكبيرة الإحرام 7 تكبيرات زوائد، ثم الفاتحة وسورة.','في الثانية: بعد القيام 5 تكبيرات زوائد، ثم الفاتحة وسورة (أبو داود 1149).','يستحب قراءة الأعلى والغاشية (مسلم 878)، والخطبة بعد الصلاة.','عند الحنفية: 3 تكبيرات زوائد في كل ركعة، قبل القراءة في الأولى وبعدها في الثانية. وللمذاهب خلاف في العدد، فتابع إمامك.']],
+['صلاة الميت (الجنازة)',['فرض كفاية، تُصلى قيامًا بلا ركوع ولا سجود، بأربع تكبيرات.','يقف الإمام عند رأس الرجل ووسط المرأة (أبو داود 3194).','التكبيرة الأولى: الفاتحة (البخاري 1335)، وعند الحنفية دعاء الثناء.','الثانية: الصلاة الإبراهيمية.','الثالثة: الدعاء للميت، ومنه: «اللهم اغفر له وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله» (مسلم 963). وللمرأة: اغفر لها وارحمها.','الرابعة: دعاء قصير ثم السلام.']],
+['ما هي الصلاة الإبراهيمية؟',['هي الصلاة على النبي ﷺ التي تقال بعد التشهد الأخير، وفي صلاة الجنازة.','«اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ» (البخاري 3370).']]];
+$('tab-sunan').lastElementChild.insertAdjacentHTML('beforeend',MORE.map(([t,s])=>`<details class="py-2 border-b border-desertGold-500/20"><summary class="font-bold cursor-pointer">${t}</summary><ul class="list-disc pr-5 mt-2 leading-loose">${s.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
+</script>
 </body>
 </html>
