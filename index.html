@@ -695,5 +695,59 @@ setTheme(load('dark',false));bell();bookmark();setPlace(place);setInterval(tick,
 load('custom',[]).forEach(t=>$('dhikr-select').add(new Option(t,t)));beads();
 get('https://api.alquran.cloud/v1/surah').then(r=>{surahs=r.data;show('surahs-loading',false);$('surahs-loading').classList.remove('flex');filterSurahs()}).catch(()=>{$('surahs-loading').textContent='تعذّر تحميل الفهرس'});
 </script>
+<script>
+const RECITERS=[['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps']];
+const BTN='px-4 py-2 rounded-2xl text-sm font-bold border border-desertGold-500/45 bg-desertGold-500/15';
+const FIELD='rounded-2xl px-3 py-2 text-sm border border-sand-300 bg-white dark:bg-dune-950';
+const h=html=>{const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild};
+const au=$('quran-audio');let at=1,plays=0;
+$('ayat-loading').before(h(`<div class="flex flex-wrap gap-2 p-3"><select id="reciter" class="${FIELD}" aria-label="القارئ">${RECITERS.map(r=>`<option value="${r[1]}">${r[0]}</option>`).join('')}</select><select id="repeat" class="${FIELD}" aria-label="تكرار الآية"><option value="1">دون تكرار</option><option value="3">كرر الآية 3</option><option value="5">كرر الآية 5</option><option value="10">كرر الآية 10</option></select><button id="playall" class="${BTN}">تشغيل السورة</button></div>`));
+$('reciter').value=load('reciter',RECITERS[0][1]);
+const pad=n=>String(n).padStart(3,'0');
+function playAyah(a){if(!cur||!ayahs[a-1])return;at=a;au.src=`https://everyayah.com/data/${$('reciter').value}/${pad(cur)}${pad(a)}.mp3`;au.play().catch(()=>toast('اضغط زر التشغيل'));
+  document.querySelectorAll('#ayat-container>span').forEach(s=>s.style.background=s.id==='a'+a?'#C29B4833':'');$('a'+a)?.scrollIntoView({block:'nearest'})}
+au.onended=()=>{if(++plays<+$('repeat').value)return au.play();plays=0;if(at<ayahs.length)playAyah(at+1)};
+au.onerror=()=>au.getAttribute('src')&&toast('تعذّر تشغيل التلاوة، جرّب قارئًا آخر');
+$('playall').onclick=()=>{plays=0;playAyah(1)};
+$('reciter').onchange=()=>{save('reciter',$('reciter').value);if(!au.paused){plays=0;playAyah(at)}};
+const baseOpen=openSurah;openSurah=async(n,g)=>{au.pause();const p=baseOpen(n,g);au.removeAttribute('src');await p};
+
+document.body.append(h(`<dialog id="sheet" class="rounded-3xl p-4 w-[92%] max-w-lg max-h-[80vh] bg-sand-50 text-dune-900 dark:bg-dune-900 dark:text-sand-100 border border-desertGold-500"><form method="dialog"><button class="${BTN}">إغلاق</button></form><div id="sheet-body" class="mt-3 space-y-3 leading-loose"></div></dialog>`));
+const sheet=html=>{$('sheet-body').innerHTML=html;if(!$('sheet').open)$('sheet').showModal()};
+$('ayat-container').addEventListener('click',async e=>{const s=e.target.closest('span[id^=a]');if(!s||e.target.classList.contains('ayah-marker'))return;const a=+s.id.slice(1),n=cur;
+  sheet(`<p class="font-bold">التفسير الميسر، الآية ${a}</p><p id="taf">جارٍ التحميل</p><button id="tplay" class="${BTN}">استمع</button> <button id="tmark" class="${BTN}">احفظ الموضع</button>`);
+  $('tplay').onclick=()=>{$('sheet').close();plays=0;playAyah(a)};$('tmark').onclick=()=>{$('sheet').close();saveCurrentBookmark(a)};
+  const t=$('taf');try{t.textContent=(await get(`https://api.alquran.cloud/v1/ayah/${n}:${a}/ar.muyassar`)).data.text}catch{t.textContent='تعذّر جلب التفسير'}});
+
+$('tab-quran').prepend(h(`<div class="flex gap-2"><input id="word" class="${FIELD} flex-1" placeholder="ابحث في الآيات"><button id="seek" class="${BTN}">بحث</button></div>`));
+$('seek').onclick=async()=>{const w=$('word').value.trim();if(!w)return;sheet('<p>جارٍ البحث</p>');
+  try{const m=(await get(`https://api.alquran.cloud/v1/search/${encodeURIComponent(w)}/all/quran-simple-clean`)).data.matches;
+    sheet(`<p class="font-bold">النتائج: ${m.length}</p>`+m.slice(0,100).map(x=>`<button class="block w-full text-right border-b border-desertGold-500/30 py-2" data-s="${x.surah.number}" data-a="${x.numberInSurah}">${x.text}<br><small>${x.surah.name}، ${x.numberInSurah}</small></button>`).join(''))}catch{sheet('<p>لا نتائج، أو تعذّر الاتصال.</p>')}};
+$('word').onkeydown=e=>e.key==='Enter'&&$('seek').click();
+$('sheet-body').addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;$('sheet').close();await openSurah(+b.dataset.s);const s=$('a'+b.dataset.a);if(s){s.style.background='#C29B4833';s.scrollIntoView({block:'center'})}});
+
+$('tab-prayers').append(h(`<div class="${CARD} space-y-3"><h3 class="font-extrabold">ختمة القرآن</h3><div class="flex gap-2 items-center flex-wrap"><label>المدة بالأيام <input id="kdays" type="number" min="1" max="604" class="${FIELD} w-24"></label><button id="kstart" class="${BTN}">ابدأ ختمة</button></div><p id="kinfo"></p><div class="flex gap-2"><button id="kread" class="${BTN}">اقرأ ورد اليوم</button><button id="kdone" class="${BTN}">أتممت الورد</button></div></div>`));
+let khatma=load('khatma',null);
+const wird=()=>({from:khatma.page,to:Math.min(604,khatma.page+Math.ceil((605-khatma.page)/Math.max(1,khatma.days-khatma.done))-1)});
+function drawKhatma(){$('kread').hidden=$('kdone').hidden=!khatma||khatma.page>604;
+  if(!khatma){$('kinfo').textContent='حدد المدة لنحسب وردك اليومي.';return}
+  $('kdays').value=khatma.days;if(khatma.page>604){$('kinfo').textContent='أتممت الختمة، تقبل الله منك.';return}
+  const w=wird();$('kinfo').textContent=`ورد اليوم: الصفحات ${w.from} إلى ${w.to}. أنجزت ${Math.round((khatma.page-1)/6.04)}%`}
+$('kstart').onclick=()=>{const d=Math.floor(+$('kdays').value);if(d<1||d>604)return toast('أدخل عددًا من 1 إلى 604');if(khatma&&$('kstart').textContent!=='تأكيد البدء من جديد'){$('kstart').textContent='تأكيد البدء من جديد';return}khatma={days:d,done:0,page:1};save('khatma',khatma);$('kstart').textContent='ابدأ ختمة';drawKhatma()};
+$('kdone').onclick=()=>{khatma.page=wird().to+1;khatma.done++;save('khatma',khatma);drawKhatma()};
+async function readPage(p,to){sheet('<p>جارٍ التحميل</p>');try{const d=(await get(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`)).data;
+  sheet(`<p class="font-bold">صفحة ${p}</p><p class="quran-text text-2xl">${d.ayahs.map(a=>`${a.text} ﴿${a.numberInSurah}﴾`).join(' ')}</p>`+(p<to?`<button id="knext" class="${BTN}">الصفحة التالية</button>`:''));
+  if(p<to)$('knext').onclick=()=>readPage(p+1,to)}catch{sheet('<p>تعذّر تحميل الصفحة</p>')}}
+$('kread').onclick=()=>{const w=wird();readPage(w.from,w.to)};drawKhatma();
+
+$('tab-prayers').append(h(`<button id="ramadan" class="${BTN} w-full">إمساكية رمضان</button>`));
+$('ramadan').onclick=async()=>{sheet('<p>جارٍ التحميل</p>');try{
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()),val=t=>parseInt(p.find(x=>x.type===t).value);
+  const y=val('year')+(val('month')>9?1:0);
+  const d=(await get(`https://api.aladhan.com/v1/hijriCalendar/${y}/9?latitude=${place[1]}&longitude=${place[2]}&method=3`)).data;
+  sheet(`<p class="font-bold">رمضان ${y}، ${place[0]}</p><p class="text-xs">التواريخ حسابية وقد تختلف بحسب رؤية الهلال.</p><table class="w-full text-center text-sm"><tr><th>اليوم</th><th>التاريخ</th><th>الإمساك</th><th>الإفطار</th></tr>${d.map(x=>`<tr class="border-b border-desertGold-500/25"><td>${+x.date.hijri.day}</td><td>${x.date.gregorian.date.slice(0,5)}</td><td>${x.timings.Imsak.slice(0,5)}</td><td>${x.timings.Maghrib.slice(0,5)}</td></tr>`).join('')}</table>`)}catch{sheet('<p>تعذّر جلب الإمساكية</p>')}};
+
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
 </body>
 </html>
