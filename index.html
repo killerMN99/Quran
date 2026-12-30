@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رِمال | القرآن الكريم وأوقات الصلاة</title>
+    <title>صلاتي وقرآني | القرآن الكريم وأوقات الصلاة</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -167,7 +167,7 @@
                     <i class="fa-solid fa-mosque text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight text-desertGold-300 tracking-wide">رِمال</h1>
+                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight text-desertGold-300 tracking-wide">صلاتي وقرآني</h1>
                     <p class="text-[11px] text-sand-200/80 hidden sm:block">القرآن الكريم • الأذان • القبلة • الأذكار</p>
                 </div>
             </div>
@@ -963,7 +963,7 @@ function kids(){open_('قسم الأطفال','<p class="font-bold">قصار ا�
   surahs.filter(s=>s.number>=105||s.number===1).forEach(s=>{const b=h(`<button class="tile">${s.name}</button>`);b.onclick=async()=>{$('sheet').close();switchTab('quran');await openSurah(s.number);$('repeat').value='3';plays=0;playAyah(1)};$('kq').append(b)})}
 
 function backup(){open_('النسخ الاحتياطي',`<p>يحفظ الختمة والفوائت وموضع القراءة والإعدادات. لا يشمل التلاوات المنزّلة.</p><button id="bsave" class="${BTN} w-full">تنزيل نسخة</button><label class="block">استرجاع من ملف<input id="bload" type="file" accept=".json" class="${FIELD} w-full"></label><p id="bmsg"></p>`);
-  $('bsave').onclick=()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('rimal3_')).forEach(k=>o[k]=localStorage.getItem(k));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='rimal-backup.json';a.click();$('bmsg').textContent='تم تنزيل النسخة'};
+  $('bsave').onclick=()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('rimal3_')).forEach(k=>o[k]=localStorage.getItem(k));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='salati-backup.json';a.click();$('bmsg').textContent='تم تنزيل النسخة'};
   $('bload').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),items=Object.entries(o).filter(([k,v])=>k.startsWith('rimal3_')&&typeof v==='string');if(!items.length)throw 0;items.forEach(([k,v])=>{JSON.parse(v);localStorage.setItem(k,v)});location.reload()}catch{$('bmsg').textContent='الملف غير صالح'}}}
 
 [['✨','أسماء الله الحسنى',names],['🧠','اختبار الحفظ',()=>test()],['🕋','العمرة والحج',hajj],['🧒','قسم الأطفال',kids],['💾','النسخ الاحتياطي',backup]].forEach(([e,t,f])=>{const b=h(`<button class="tile"><span>${e}</span>${t}</button>`);b.onclick=f;more.firstElementChild.append(b)});
