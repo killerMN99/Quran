@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صلاتي وقرآني | القرآن الكريم وأوقات الصلاة</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Tajawal (UI) & Amiri (Quran) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tone.js for gentle synthetic Adhan chime fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Tailwind Custom Desert Palette -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                        amiri: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        sand: {
+                            50: '#FFFFFF',
+                            100: '#F3FAF6',
+                            200: '#DDF0E5',
+                            300: '#C3E3D1',
+                            400: '#8CC9A8',
+                            500: '#4FA97C',
+                        },
+                        terracotta: {
+                            400: '#3AA876',
+                            500: '#1F8A5B',
+                            600: '#17714A',
+                            700: '#11593A',
+                        },
+                        dune: {
+                            700: '#2A4A3A',
+                            800: '#173528',
+                            900: '#10271C',
+                            950: '#08160F',
+                        },
+                        desertGold: {
+                            300: '#CDEBD9',
+                            400: '#6FC59A',
+                            500: '#2E9E6B',
+                            600: '#217A50',
+                        }
+                    },
+                    boxShadow: {
+                        'desert': '0 12px 35px -10px rgba(20,70,45, 0.14)',
+                        'desert-lg': '0 20px 45px -12px rgba(20,70,45, 0.22)',
+                        'gold-glow': '0 6px 24px -4px rgba(46,158,107, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.7;
+        }
+
+        /* Subtle warm desert dune / geometric texture */
+        .desert-pattern {
+            background-image:
+                radial-gradient(rgba(46,158,107, 0.14) 1px, transparent 1px),
+                radial-gradient(rgba(31,138,91, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .dark .desert-pattern {
+            background-image:
+                radial-gradient(rgba(111,197,154, 0.09) 1px, transparent 1px),
+                radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        /* Decorative Ayah number rosette */
+        .ayah-marker {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.95em;
+            height: 1.95em;
+            margin: 0 0.28em;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.6em;
+            font-weight: 800;
+            color: #17714A;
+            border: 1.5px solid #2E9E6B;
+            border-radius: 9999px;
+            vertical-align: middle;
+            line-height: 1;
+            background: rgba(46,158,107, 0.12);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .ayah-marker:hover {
+            background: #2E9E6B;
+            color: #08160F;
+            transform: scale(1.1);
+        }
+        .dark .ayah-marker {
+            color: #CDEBD9;
+            border-color: rgba(111,197,154, 0.65);
+            background: rgba(111,197,154, 0.12);
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(31,138,91, 0.28); border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: rgba(111,197,154, 0.3); }
+
+        /* Pulse animation for next prayer card */
+        @keyframes desertPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(46,158,107, 0.45); }
+            50% { box-shadow: 0 0 0 11px rgba(46,158,107, 0); }
+        }
+        .next-prayer-pulse {
+            animation: desertPulse 2.6s infinite;
+        }
+
+        /* Smooth fade transition for tab switching */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-animate {
+            animation: fadeUp 0.3s ease-out forwards;
+        }
+
+        audio {
+            height: 40px;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-dune-900 dark:bg-dune-950 dark:text-sand-100 desert-pattern min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert()) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Header & Desktop Navigation -->
+    <header class="sticky top-0 z-40 bg-dune-900/95 dark:bg-[#06120C]/95 backdrop-blur-md text-sand-50 shadow-lg border-b border-desertGold-500/30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-desertGold-300 via-desertGold-500 to-terracotta-500 flex items-center justify-center text-dune-950 shadow-gold-glow shrink-0">
+                    <i class="fa-solid fa-mosque text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight text-desertGold-300 tracking-wide">صلاتي وقرآني</h1>
+                    <p class="text-[11px] text-sand-200/80 hidden sm:block">القرآن الكريم • الأذان • القبلة • الأذكار</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden lg:flex items-center bg-dune-950/70 p-1 rounded-2xl border border-desertGold-500/20 gap-1">
+                <button onclick="switchTab('prayers')" id="nav-desk-prayers" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-l from-desertGold-400 to-desertGold-500 text-dune-950 shadow">
+                    <i class="fa-solid fa-clock"></i> الصلاة
+                </button>
+                <button onclick="switchTab('quran')" id="nav-desk-quran" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-book-quran"></i> القرآن الكريم
+                </button>
+                <button onclick="switchTab('qibla')" id="nav-desk-qibla" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-compass"></i> القبلة
+                </button>
+                <button onclick="switchTab('adhkar')" id="nav-desk-adhkar" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-sun"></i> الأذكار
+                </button>
+                <button onclick="switchTab('tasbih')" id="nav-desk-tasbih" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-fingerprint"></i> المسبحة
+                </button>
+            </nav>
+
+            <!-- Theme Toggle -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" id="theme-toggle" title="تبديل الوضع الليلي / النهاري" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-desertGold-300 flex items-center justify-center transition-colors border border-desertGold-500/25">
+                    <i class="fa-solid fa-moon text-lg" id="theme-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 pb-24 lg:pb-12">
+
+        <!-- ========================================================== -->
+        <!-- 1. PRAYER TIMES & ADHAN                                    -->
+        <!-- ========================================================== -->
+        <section id="tab-prayers" class="tab-section tab-animate space-y-6">
+
+            <!-- Hero Countdown Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-dune-900 via-dune-800 to-terracotta-700 text-sand-50 p-6 sm:p-8 shadow-desert-lg border border-desertGold-500/35">
+                <i class="fa-solid fa-kaaba absolute -left-8 -bottom-10 text-[150px] sm:text-[200px] text-white/5 pointer-events-none"></i>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/25 backdrop-blur-sm border border-desertGold-400/35 text-desertGold-300 text-xs sm:text-sm font-semibold">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span id="current-city-display">تكريت، العراق</span>
+                        </div>
+                        <h2 id="hijri-date" class="text-2xl sm:text-3xl font-extrabold text-white">-- -- ---- هـ</h2>
+                        <p id="gregorian-date" class="text-sand-200/85 text-sm sm:text-base font-medium">-- / -- / ---- م</p>
+                    </div>
+
+                    <!-- Countdown Box -->
+                    <div class="bg-dune-950/45 backdrop-blur-md rounded-2xl p-5 border border-desertGold-400/35 min-w-[270px] text-center lg:text-left">
+                        <p class="text-xs sm:text-sm text-desertGold-300 font-semibold mb-1">
+                            الصلاة القادمة: <span id="next-prayer-name" class="font-extrabold text-white">--</span>
+                        </p>
+                        <div id="countdown-timer" class="text-3xl sm:text-4xl font-black tracking-widest text-desertGold-400 font-mono" dir="ltr">
+                            --:--:--
+                        </div>
+                        <p id="next-prayer-time-label" class="text-xs text-sand-200/80 mt-1.5">موعد الأذان: --:--</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- City Controls & Adhan -->
+            <div class="bg-sand-100/80 dark:bg-dune-900 rounded-3xl p-4 sm:p-5 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 flex flex-col lg:flex-row gap-4 items-stretch lg:items-end justify-between">
+                <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                    <!-- Preset City -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-dune-700 dark:text-desertGold-300 mb-1.5">اختر المدينة</label>
+                        <select id="city-preset" onchange="onPresetCityChange()" class="w-full bg-white dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                            <option value="Tikrit|Iraq|تكريت، العراق" selected>تكريت، العراق</option>
+                            <option value="Baghdad|Iraq|بغداد، العراق">بغداد، العراق</option>
+                            <option value="Basra|Iraq|البصرة، العراق">البصرة، العراق</option>
+                            <option value="Mosul|Iraq|الموصل، العراق">الموصل، العراق</option>
+                            <option value="Erbil|Iraq|أربيل، العراق">أربيل، العراق</option>
+                            <option value="Najaf|Iraq|النجف، العراق">النجف، العراق</option>
+                            <option value="Karbala|Iraq|كربلاء، العراق">كربلاء، العراق</option>
+                            <option value="Makkah|Saudi Arabia|مكة المكرمة">مكة المكرمة، السعودية</option>
+                            <option value="Madinah|Saudi Arabia|المدينة المنورة">المدينة المنورة، السعودية</option>
+                            <option value="Cairo|Egypt|القاهرة، مصر">القاهرة، مصر</option>
+                            <option value="Amman|Jordan|عمّان، الأردن">عمّان، الأردن</option>
+                            <option value="Riyadh|Saudi Arabia|الرياض، السعودية">الرياض، السعودية</option>
+                            <option value="Dubai|UAE|دبي، الإمارات">دبي، الإمارات</option>
+                        </select>
+                    </div>
+
+                    <!-- Manual Search -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-dune-700 dark:text-desertGold-300 mb-1.5">بحث عن مدينة أخرى</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="custom-city-input" onkeydown="if(event.key==='Enter') searchCustomCity()" placeholder="مثال: Kirkuk أو London" class="w-full bg-white dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                            <button onclick="searchCustomCity()" class="px-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-bold transition-colors shrink-0">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="useGPSLocation()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white dark:bg-dune-800 text-dune-800 dark:text-sand-100 border border-sand-300 dark:border-desertGold-500/25 text-sm font-bold hover:border-desertGold-500 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crosshairs text-terracotta-500"></i> GPS
+                    </button>
+                    <button onclick="toggleAdhanAlert()" id="adhan-toggle-btn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white dark:bg-dune-800 text-dune-800 dark:text-sand-100 border border-sand-300 dark:border-desertGold-500/25 text-sm font-bold hover:border-desertGold-500 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bell-slash text-sand-400" id="adhan-toggle-icon"></i>
+                        <span id="adhan-toggle-text">الأذان: متوقف</span>
+                    </button>
+                    <button onclick="testAdhanSound()" class="px-4 py-2.5 rounded-2xl bg-desertGold-500/20 text-dune-900 dark:text-desertGold-300 border border-desertGold-500/45 text-sm font-bold hover:bg-desertGold-500/30 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i> تجربة الصوت
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="prayers-loading" class="hidden flex-col items-center justify-center py-12 gap-3">
+                <div class="w-10 h-10 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                <p class="text-sm text-dune-700 dark:text-sand-200">جاري جلب أوقات الصلاة...</p>
+            </div>
+
+            <!-- Prayer Cards Grid -->
+            <div id="prayers-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+
+            <!-- Quick Bookmark Return Banner (if saved) -->
+            <div id="home-bookmark-card" class="hidden rounded-3xl bg-white dark:bg-dune-900 p-4 sm:p-5 shadow-desert border border-desertGold-500/40 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-desertGold-500/15 text-terracotta-500 dark:text-desertGold-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bookmark text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-dune-700/75 dark:text-sand-300/75">متابعة القراءة من حيث توقفت</p>
+                        <p id="home-bookmark-text" class="text-sm sm:text-base font-extrabold text-dune-900 dark:text-desertGold-300">--</p>
+                    </div>
+                </div>
+                <button onclick="openBookmarkedSurah(true)" class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-terracotta-500 to-terracotta-600 hover:from-terracotta-600 hover:to-terracotta-700 text-white text-sm font-bold shadow transition-all">
+                    فتح السورة <i class="fa-solid fa-arrow-left mr-1"></i>
+                </button>
+            </div>
+
+            <!-- Playing Adhan Banner -->
+            <div id="adhan-playing-banner" class="hidden rounded-2xl bg-desertGold-500/15 border border-desertGold-500/50 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-desertGold-500 text-dune-950 flex items-center justify-center animate-pulse">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-dune-900 dark:text-desertGold-300" id="adhan-banner-title">جاري تشغيل الأذان...</p>
+                        <p class="text-xs text-dune-700 dark:text-sand-200/80">حيّ على الصلاة، حيّ على الفلاح</p>
+                    </div>
+                </div>
+                <button onclick="stopAdhanSound()" class="px-4 py-1.5 rounded-xl bg-terracotta-500 text-white text-xs font-bold hover:bg-terracotta-600">إيقاف</button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 2. QURAN READER & AUDIO                                    -->
+        <!-- ========================================================== -->
+        <section id="tab-quran" class="tab-section hidden tab-animate space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Surah List Sidebar -->
+                <div class="lg:col-span-4 bg-white dark:bg-dune-900 rounded-3xl shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 overflow-hidden flex flex-col max-h-[75vh]">
+                    <div class="p-4 border-b border-sand-200 dark:border-desertGold-500/15 bg-sand-100/70 dark:bg-dune-950/60 space-y-3">
+                        <h2 class="font-extrabold text-dune-900 dark:text-desertGold-300 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-terracotta-500"></i> فهرس السور (114)
+                        </h2>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-sand-500 text-sm"></i>
+                            <input type="text" id="surah-search" oninput="filterSurahs()" placeholder="ابحث باسم السورة أو رقمها..." class="w-full bg-white dark:bg-dune-900 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        </div>
+                    </div>
+
+                    <div id="surahs-loading" class="flex flex-col items-center justify-center py-12 gap-2">
+                        <div class="w-8 h-8 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                        <p class="text-xs text-dune-700/70 dark:text-sand-300/70">جاري تحميل فهرس السور...</p>
+                    </div>
+
+                    <div id="surah-list" class="overflow-y-auto flex-1 p-2 space-y-1"></div>
+                </div>
+
+                <!-- Reader Panel -->
+                <div class="lg:col-span-8 bg-white dark:bg-dune-900 rounded-3xl shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 overflow-hidden flex flex-col">
+                    <!-- Reader Header -->
+                    <div class="p-4 sm:p-5 bg-gradient-to-l from-dune-900 via-dune-800 to-terracotta-700 text-white space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 id="reader-surah-name" class="text-2xl font-bold font-amiri text-desertGold-300">اختر سورة للقراءة</h2>
+                                <p id="reader-surah-meta" class="text-xs text-sand-200/85 mt-0.5">القارئ: مشاري راشد العفاسي • اضغط على رقم أي آية لحفظ علامة مرجعية</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeFontSize(-2)" title="تصغير الخط" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm transition-colors">أ-</button>
+                                <button onclick="changeFontSize(2)" title="تكبير الخط" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm transition-colors">أ+</button>
+                                <button onclick="saveCurrentBookmark(1)" title="حفظ السورة كعلامة مرجعية" class="px-3.5 h-9 rounded-xl bg-desertGold-500/25 hover:bg-desertGold-500/40 border border-desertGold-300/40 text-desertGold-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-regular fa-bookmark" id="save-bookmark-icon"></i>
+                                    <span class="hidden sm:inline">حفظ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Integrated Audio Player -->
+                        <div class="bg-dune-950/50 backdrop-blur-sm rounded-2xl p-2.5 flex items-center gap-3 border border-white/10">
+                            <div class="w-9 h-9 rounded-xl bg-desertGold-400 text-dune-950 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-headphones"></i>
+                            </div>
+                            <audio id="quran-audio" controls class="w-full" preload="none">
+                                متصفحك لا يدعم تشغيل الصوت.
+                            </audio>
+                        </div>
+                    </div>
+
+                    <!-- Ayat Area -->
+                    <div class="p-5 sm:p-8 min-h-[430px] max-h-[65vh] overflow-y-auto bg-sand-50 dark:bg-dune-950/70">
+                        <div id="ayat-loading" class="hidden flex-col items-center justify-center py-20 gap-3">
+                            <div class="w-10 h-10 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                            <p class="text-sm text-dune-700 dark:text-sand-300">جاري تحميل الآيات الكريمة...</p>
+                        </div>
+
+                        <div id="ayat-empty" class="flex flex-col items-center justify-center py-20 text-center gap-3 text-sand-500">
+                            <i class="fa-solid fa-book-open text-5xl opacity-40"></i>
+                            <p class="text-sm font-semibold">اختر أي سورة من الفهرس لبدء القراءة والاستماع</p>
+                        </div>
+
+                        <div id="bismillah-header" class="hidden text-center mb-6 pb-4 border-b border-desertGold-500/25">
+                            <p class="quran-text text-2xl sm:text-3xl font-bold text-terracotta-600 dark:text-desertGold-300">
+                                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                            </p>
+                        </div>
+
+                        <div id="ayat-container" class="quran-text text-justify text-dune-900 dark:text-sand-100" style="font-size: 27px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 3. QIBLA COMPASS                                           -->
+        <!-- ========================================================== -->
+        <section id="tab-qibla" class="tab-section hidden tab-animate">
+            <div class="max-w-xl mx-auto bg-white dark:bg-dune-900 rounded-3xl p-6 sm:p-8 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 text-center space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-dune-900 dark:text-desertGold-300">اتجاه القبلة</h2>
+                    <p class="text-xs sm:text-sm text-dune-700/75 dark:text-sand-300/80 mt-1">
+                        حسب إحداثيات: <span id="qibla-city-label" class="font-bold text-terracotta-600 dark:text-desertGold-400">تكريت، العراق</span>
+                    </p>
+                </div>
+
+                <!-- Interactive Compass SVG -->
+                <div class="relative mx-auto w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+                    <!-- Outer ring -->
+                    <div id="compass-dial" class="relative w-full h-full rounded-full border-4 border-desertGold-500/50 bg-gradient-to-b from-sand-50 to-sand-200 dark:from-dune-950 dark:to-dune-800 shadow-desert-lg transition-transform duration-300 ease-out flex items-center justify-center">
+                        <!-- Cardinal Directions -->
+                        <span class="absolute top-3 font-extrabold text-sm text-terracotta-600 dark:text-desertGold-400">ش</span>
+                        <span class="absolute bottom-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">ج</span>
+                        <span class="absolute right-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">ق</span>
+                        <span class="absolute left-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">غ</span>
+
+                        <!-- Decorative ticks ring -->
+                        <svg viewBox="0 0 200 200" class="w-full h-full p-2">
+                            <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" class="text-desertGold-500/50"/>
+                            <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" stroke-width="0.75" class="text-desertGold-500/30"/>
+                        </svg>
+
+                        <!-- Qibla Needle (rotates to Qibla angle) -->
+                        <div id="qibla-needle" class="absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-out">
+                            <div class="relative w-2 h-full flex flex-col items-center">
+                                <!-- Kaaba indicator at tip -->
+                                <div class="mt-7 w-9 h-9 rounded-xl bg-dune-950 dark:bg-desertGold-400 text-desertGold-300 dark:text-dune-950 flex items-center justify-center shadow-gold-glow border border-desertGold-400">
+                                    <i class="fa-solid fa-kaaba text-base"></i>
+                                </div>
+                                <!-- Needle shaft -->
+                                <div class="w-1.5 flex-1 bg-gradient-to-b from-terracotta-500 to-desertGold-500 rounded-full -mt-1 mb-28"></div>
+                            </div>
+                        </div>
+
+                        <!-- Center Pivot -->
+                        <div class="absolute w-5 h-5 rounded-full bg-desertGold-500 border-2 border-white dark:border-dune-950 shadow"></div>
+                    </div>
+                </div>
+
+                <!-- Angle Readout -->
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3.5 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">زاوية القبلة من الشمال</p>
+                        <p id="qibla-angle-deg" class="text-2xl font-black text-terracotta-600 dark:text-desertGold-400 font-mono mt-0.5">--°</p>
+                    </div>
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3.5 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">اتجاه الهاتف (الحساس)</p>
+                        <p id="compass-heading-deg" class="text-2xl font-black text-dune-900 dark:text-sand-100 font-mono mt-0.5">--°</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="enableDeviceCompass()" id="enable-compass-btn" class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-terracotta-500 to-terracotta-600 text-white text-sm font-bold shadow hover:opacity-95 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> تفعيل حساس بوصلة الهاتف
+                    </button>
+                    <button onclick="useGPSLocation()" class="px-4 py-2.5 rounded-2xl bg-sand-200/70 dark:bg-dune-800 text-dune-900 dark:text-sand-100 text-sm font-bold hover:bg-sand-200 transition-colors">
+                        تحديث عبر GPS
+                    </button>
+                </div>
+                <p id="compass-status" class="text-xs text-dune-700/70 dark:text-sand-300/70">
+                    لأفضل دقة على الهاتف، ضع الجهاز بشكل أفقي واضغط على "تفعيل حساس بوصلة الهاتف".
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 4. MORNING & EVENING ADHKAR                                -->
+        <!-- ========================================================== -->
+        <section id="tab-adhkar" class="tab-section hidden tab-animate space-y-5">
+            <div class="bg-white dark:bg-dune-900 rounded-3xl p-5 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Tabs -->
+                <div class="flex bg-sand-100 dark:bg-dune-950 p-1 rounded-2xl border border-sand-300/60 dark:border-desertGold-500/15">
+                    <button onclick="switchAdhkarType('morning')" id="btn-adhkar-morning" class="px-5 py-2 rounded-xl text-sm font-bold transition-all bg-terracotta-500 text-white shadow flex items-center gap-2">
+                        <i class="fa-solid fa-sun"></i> أذكار الصباح
+                    </button>
+                    <button onclick="switchAdhkarType('evening')" id="btn-adhkar-evening" class="px-5 py-2 rounded-xl text-sm font-bold transition-all text-dune-700 dark:text-sand-200 flex items-center gap-2">
+                        <i class="fa-solid fa-moon"></i> أذكار المساء
+                    </button>
+                </div>
+
+                <!-- Progress & Reset -->
+                <div class="flex items-center gap-3 flex-1 sm:max-w-xs">
+                    <div class="flex-1">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-dune-700 dark:text-sand-200">نسبة الإنجاز</span>
+                            <span id="adhkar-progress-text" class="text-terracotta-600 dark:text-desertGold-400">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-sand-200 dark:bg-dune-950 rounded-full overflow-hidden">
+                            <div id="adhkar-progress-bar" class="h-full bg-gradient-to-l from-desertGold-400 to-terracotta-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <button onclick="resetCurrentAdhkar()" title="إعادة تعيين الأذكار" class="w-10 h-10 rounded-xl bg-sand-100 dark:bg-dune-800 hover:bg-sand-200 dark:hover:bg-dune-700 text-dune-800 dark:text-desertGold-300 flex items-center justify-center transition-colors shrink-0">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Adhkar Cards List -->
+            <div id="adhkar-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 5. ADVANCED ELECTRONIC TASBIH                              -->
+        <!-- ========================================================== -->
+        <section id="tab-tasbih" class="tab-section hidden tab-animate">
+            <div class="max-w-lg mx-auto bg-white dark:bg-dune-900 rounded-3xl p-6 sm:p-8 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 text-center space-y-5">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-dune-900 dark:text-desertGold-300">المسبحة الإلكترونية</h2>
+                    <p class="text-xs sm:text-sm text-dune-700/75 dark:text-sand-300/75 mt-1">ألا بذكر الله تطمئن القلوب</p>
+                </div>
+
+                <!-- Dhikr Select + Custom Input -->
+                <div class="space-y-2.5">
+                    <select id="dhikr-select" onchange="onDhikrChange()" class="w-full bg-sand-100 dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-3 text-center text-base font-bold text-dune-900 dark:text-desertGold-300 focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        <option value="سبحان الله">سبحان الله</option>
+                        <option value="الحمد لله">الحمد لله</option>
+                        <option value="الله أكبر">الله أكبر</option>
+                        <option value="لا إله إلا الله">لا إله إلا الله</option>
+                        <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
+                        <option value="اللهم صلِّ على محمد وآل محمد">اللهم صلِّ على محمد وآل محمد</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <input type="text" id="custom-dhikr-input" onkeydown="if(event.key==='Enter') addCustomDhikr()" placeholder="أضف ذكراً مخصصاً..." class="w-full bg-sand-50 dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        <button onclick="addCustomDhikr()" class="px-4 py-2 rounded-xl bg-dune-800 dark:bg-desertGold-500 text-sand-50 dark:text-dune-950 text-sm font-bold shrink-0">إضافة</button>
+                    </div>
+                </div>
+
+                <!-- Big Circular Counter -->
+                <div class="py-3 flex justify-center">
+                    <button onclick="incrementTasbih()" class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full bg-gradient-to-br from-dune-800 via-dune-900 to-terracotta-700 text-sand-50 shadow-desert-lg border-[5px] border-desertGold-400/70 hover:border-desertGold-300 active:scale-95 transition-all flex flex-col items-center justify-center select-none">
+                        <span class="text-xs text-desertGold-300/90 mb-1">اضغط للتسبيح</span>
+                        <span id="tasbih-count" class="text-6xl sm:text-7xl font-black font-mono tracking-tight">0</span>
+                        <span id="tasbih-active-label" class="text-xs text-sand-200/80 mt-2 max-w-[160px] truncate">سبحان الله</span>
+                    </button>
+                </div>
+
+                <!-- Daily & Total Stats -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">إجمالي اليوم</p>
+                        <p id="tasbih-daily" class="text-2xl font-extrabold text-terracotta-600 dark:text-desertGold-400 font-mono">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">الإجمالي الكلي</p>
+                        <p id="tasbih-total" class="text-2xl font-extrabold text-dune-900 dark:text-sand-100 font-mono">0</p>
+                    </div>
+                </div>
+
+                <!-- Reset Buttons -->
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="resetTasbih()" class="px-5 py-2.5 rounded-xl bg-terracotta-500/15 hover:bg-terracotta-500/25 text-terracotta-600 dark:text-terracotta-400 text-sm font-bold transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> تصفير العداد
+                    </button>
+                    <button onclick="resetAllTasbih()" class="px-4 py-2.5 rounded-xl bg-sand-200/70 dark:bg-dune-800 hover:bg-sand-200 dark:hover:bg-dune-700 text-dune-800 dark:text-sand-200 text-sm font-bold transition-colors">
+                        تصفير الكلي
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-sand-50/95 dark:bg-dune-950/95 backdrop-blur-md border-t border-sand-300/80 dark:border-desertGold-500/20 shadow-[0_-6px_24px_rgba(8,30,18,0.12)]">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('prayers')" id="nav-mob-prayers" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-terracotta-600 dark:text-desertGold-400 font-bold text-[11px]">
+                <i class="fa-solid fa-clock text-lg"></i><span>الصلاة</span>
+            </button>
+            <button onclick="switchTab('quran')" id="nav-mob-quran" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-book-quran text-lg"></i><span>القرآن</span>
+            </button>
+            <button onclick="switchTab('qibla')" id="nav-mob-qibla" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-compass text-lg"></i><span>القبلة</span>
+            </button>
+            <button onclick="switchTab('adhkar')" id="nav-mob-adhkar" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-sun text-lg"></i><span>الأذكار</span>
+            </button>
+            <button onclick="switchTab('tasbih')" id="nav-mob-tasbih" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-fingerprint text-lg"></i><span>المسبحة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hidden Audio Element for Adhan -->
+    <audio id="adhan-audio" preload="none" src="https://www.islamcan.com/audio/adhan/azan2.mp3"></audio>
+
+    <script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('rimal3_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('rimal3_'+k,JSON.stringify(v))}catch{}};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const show=(id,on)=>{$(id).classList.toggle('hidden',!on);if(id.endsWith('loading'))$(id).classList.toggle('flex',on)};
+const CARD='rounded-3xl p-4 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 bg-white dark:bg-dune-900';
+function toast(t){const d=document.createElement('div');d.className='rounded-2xl bg-dune-900 text-sand-50 border border-desertGold-500 px-4 py-3 text-sm font-bold text-center';d.textContent=t;$('toast-container').append(d);setTimeout(()=>d.remove(),2800)}
+
+function switchTab(t){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+t));
+  document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.id==='nav-desk-'+t;['bg-gradient-to-l','from-desertGold-400','to-desertGold-500','text-dune-950','shadow'].forEach(c=>b.classList.toggle(c,on));b.classList.toggle('text-sand-200',!on)});
+  document.querySelectorAll('.mob-nav-btn').forEach(b=>{const on=b.id==='nav-mob-'+t;['text-terracotta-600','dark:text-desertGold-400','font-bold'].forEach(c=>b.classList.toggle(c,on));['text-dune-700/60','dark:text-sand-300/60'].forEach(c=>b.classList.toggle(c,!on))});
+  scrollTo(0,0)}
+function setTheme(d){document.documentElement.classList.toggle('dark',d);$('theme-icon').className=`fa-solid fa-${d?'sun':'moon'} text-lg`;save('dark',d)}
+function toggleTheme(){setTheme(!load('dark',false))}
+
+const XY={Tikrit:[34.61,43.68],Baghdad:[33.31,44.37],Basra:[30.51,47.78],Mosul:[36.34,43.13],Erbil:[36.19,44.01],Najaf:[32,44.34],Karbala:[32.62,44.02],Makkah:[21.42,39.83],Madinah:[24.47,39.61],Cairo:[30.04,31.24],Amman:[31.95,35.93],Riyadh:[24.71,46.68],Dubai:[25.2,55.27]};
+const NAMES={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+let place=load('place',['تكريت، العراق',34.61,43.68]),times,zone,day,qibla=0,req=0,fired='';
+const zoneNow=()=>new Date(new Date().toLocaleString('en-US',{timeZone:zone}));
+async function setPlace(p){
+  place=p;save('place',p);const id=++req;times=null;show('prayers-loading',true);$('prayers-grid').innerHTML='';
+  $('current-city-display').textContent=$('qibla-city-label').textContent=p[0];
+  const r=Math.PI/180,a=p[1]*r,d=(39.8262-p[2])*r,k=21.4225*r;
+  qibla=Math.round((Math.atan2(Math.sin(d),Math.cos(a)*Math.tan(k)-Math.sin(a)*Math.cos(d))/r+360)%360);
+  $('qibla-angle-deg').textContent=qibla+'°';$('qibla-needle').style.transform=`rotate(${qibla}deg)`;
+  try{const {data}=await get(`https://api.aladhan.com/v1/timings?latitude=${p[1]}&longitude=${p[2]}&method=3`);
+    if(id!==req)return;times=data.timings;zone=data.meta.timezone;day=zoneNow().getDate();
+    const h=data.date.hijri,g=data.date.gregorian;$('hijri-date').textContent=`${h.day} ${h.month.ar} ${h.year} هـ`;$('gregorian-date').textContent=g.date+' م';tick();
+  }catch{if(id===req)toast('تعذّر جلب الأوقات، تحقق من الاتصال')}
+  if(id===req)show('prayers-loading',false)}
+function tick(){
+  if(!times)return;const now=zoneNow();if(now.getDate()!==day)return setPlace(place);
+  const list=Object.keys(NAMES).map(k=>{const t=new Date(now);t.setHours(...times[k].slice(0,5).split(':').map(Number),0,0);return{k,t}});
+  const due=list.find(x=>x.k!=='Sunrise'&&now>=x.t&&now-x.t<30000);
+  if(due&&adhanOn&&fired!==day+due.k){fired=day+due.k;playAdhan('حان وقت '+NAMES[due.k])}
+  const n=list.find(x=>x.k!=='Sunrise'&&x.t>now)||{k:'Fajr',t:new Date(+list[0].t+864e5)},s=Math.floor((n.t-now)/1000);
+  $('next-prayer-name').textContent=NAMES[n.k];$('next-prayer-time-label').textContent='موعد الأذان: '+times[n.k];
+  $('countdown-timer').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+  $('prayers-grid').innerHTML=list.map(x=>`<div class="${CARD} text-center ${x.k===n.k?'next-prayer-pulse !border-desertGold-500':''}"><p class="font-bold">${NAMES[x.k]}</p><p class="text-2xl font-black text-terracotta-500 dark:text-desertGold-400">${times[x.k].slice(0,5)}</p></div>`).join('')}
+function onPresetCityChange(){const [c,,label]=$('city-preset').value.split('|');setPlace([label,...XY[c]])}
+async function searchCustomCity(){const q=$('custom-city-input').value.trim();if(!q)return;try{const c=(await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ar&name='+encodeURIComponent(q))).results[0];setPlace([c.name+'، '+(c.country||''),c.latitude,c.longitude])}catch{toast('لم نجد المدينة، جرّب اسمها بالإنجليزية')}}
+function useGPSLocation(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح');navigator.geolocation.getCurrentPosition(g=>setPlace(['موقعي الحالي',g.coords.latitude,g.coords.longitude]),()=>toast('تعذّر تحديد الموقع، تأكد من الإذن'),{timeout:10000})}
+let adhanOn=load('adhan',false);
+function bell(){$('adhan-toggle-text').textContent='الأذان: '+(adhanOn?'مفعّل':'متوقف');$('adhan-toggle-icon').className='fa-solid fa-'+(adhanOn?'bell':'bell-slash')}
+function toggleAdhanAlert(){adhanOn=!adhanOn;save('adhan',adhanOn);bell();if(adhanOn){const a=$('adhan-audio');a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>a.muted=false)}}
+function playAdhan(t){const a=$('adhan-audio');a.currentTime=0;a.muted=false;$('adhan-banner-title').textContent=t;show('adhan-playing-banner',true);a.onended=stopAdhanSound;a.play().catch(()=>toast(t))}
+function testAdhanSound(){playAdhan('تجربة صوت الأذان')}
+function stopAdhanSound(){$('adhan-audio').pause();show('adhan-playing-banner',false)}
+
+let surahs=[],cur=0,ayahs=[],size=load('size',27);
+function filterSurahs(){const plain=s=>s.normalize('NFD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/ٱ/g,'ا'),q=plain($('surah-search').value.trim());
+  $('surah-list').innerHTML=surahs.filter(s=>!q||plain(s.name).includes(q)||String(s.number)===q).map(s=>`<button onclick="openSurah(${s.number})" class="w-full flex justify-between items-center px-4 py-2.5 rounded-2xl hover:bg-desertGold-500/15"><span class="font-amiri text-lg">${s.name}</span><span class="text-xs">${s.number} | ${s.numberOfAyahs} آية</span></button>`).join('')}
+async function openSurah(n,goto){
+  cur=n;ayahs=[];$('ayat-container').innerHTML='';show('ayat-empty',false);show('bismillah-header',false);show('ayat-loading',true);
+  $('quran-audio').src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
+  try{const {data}=await get(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);if(n!==cur)return;ayahs=data.ayahs;
+    $('reader-surah-name').textContent=data.name;$('reader-surah-meta').textContent=`${data.revelationType==='Meccan'?'مكية':'مدنية'}، ${data.numberOfAyahs} آية`;
+    $('ayat-container').classList.add('quran-text');$('ayat-container').style.fontSize=size+'px';
+    $('ayat-container').innerHTML=ayahs.map(a=>`<span id="a${a.numberInSurah}">${a.text}<span class="ayah-marker" onclick="saveCurrentBookmark(${a.numberInSurah})">${a.numberInSurah}</span></span> `).join('');
+    const m=load('mark');if(goto&&m?.n===n)$('a'+m.a)?.scrollIntoView({block:'center'});
+  }catch{toast('تعذّر تحميل السورة')}
+  if(n===cur)show('ayat-loading',false)}
+function changeFontSize(d){size=Math.min(45,Math.max(21,size+d));save('size',size);$('ayat-container').style.fontSize=size+'px'}
+function saveCurrentBookmark(a){if(!cur)return toast('اختر سورة أولًا');save('mark',{n:cur,a,name:$('reader-surah-name').textContent});bookmark();toast('حُفظ موضع القراءة عند الآية '+a)}
+function bookmark(){const m=load('mark');show('home-bookmark-card',!!m);if(m)$('home-bookmark-text').textContent=`${m.name}، الآية ${m.a}`}
+function openBookmarkedSurah(){const m=load('mark');if(m){switchTab('quran');openSurah(m.n,true)}}
+
+let listening=false;
+function turn(e){const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null)return;
+  $('compass-heading-deg').textContent=Math.round(h)+'°';$('qibla-needle').style.transform=`rotate(${qibla-h}deg)`;$('compass-dial').style.transform=`rotate(${-h}deg)`;
+  if($('compass-dial').contains($('qibla-needle')))$('qibla-needle').style.transform=`rotate(${qibla}deg)`;
+  $('compass-status').textContent=Math.abs((qibla-h+540)%360-180)<5?'أنت الآن باتجاه القبلة':'دوّر الهاتف نحو السهم'}
+async function enableDeviceCompass(){try{if(window.DeviceOrientationEvent?.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return;if(!listening){listening=true;addEventListener('ondeviceorientationabsolute'in window?'deviceorientationabsolute':'deviceorientation',turn)}}catch{toast('البوصلة غير متاحة')}}
+
+const L='لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ';
+const COMMON=[['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',1],['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',3],['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',3],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100]];
+const ADHKAR={morning:[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '+L,1],['اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',1],...COMMON],evening:[['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '+L,1],['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',3],...COMMON]};
+let kind='morning',left=[];
+function switchAdhkarType(k){kind=k;left=ADHKAR[k].map(x=>x[1]);['morning','evening'].forEach(t=>{const b=$('btn-adhkar-'+t);b.style.outline=t===k?'3px solid #2E9E6B':'none'});drawAdhkar()}
+function drawAdhkar(){const done=left.filter(x=>!x).length;$('adhkar-progress-text').textContent=`${done} / ${left.length}`;$('adhkar-progress-bar').style.width=done/left.length*100+'%';
+  $('adhkar-list').innerHTML=ADHKAR[kind].map((x,i)=>`<div class="${CARD} space-y-3"><p class="font-amiri text-xl leading-loose">${x[0]}</p><button onclick="tapDhikr(${i})" class="w-full py-2 rounded-2xl font-bold ${left[i]?'bg-terracotta-500 text-white':'bg-desertGold-500/25'}">${left[i]?'المتبقي: '+left[i]:'تم'}</button></div>`).join('')}
+function tapDhikr(i){if(left[i]){left[i]--;drawAdhkar()}}
+function resetCurrentAdhkar(){switchAdhkarType(kind)}
+
+let count=0,total=load('total',0),daily=load('daily',{});const today=new Date().toDateString();if(daily.d!==today)daily={d:today,c:0};
+function beads(){$('tasbih-count').textContent=count;$('tasbih-daily').textContent=daily.c;$('tasbih-total').textContent=total;$('tasbih-active-label').textContent=$('dhikr-select').selectedOptions[0]?.textContent||'';save('total',total);save('daily',daily)}
+function incrementTasbih(){count++;total++;daily.c++;navigator.vibrate?.(count%33?20:200);beads()}
+function onDhikrChange(){count=0;beads()}
+function addDhikr(t){$('dhikr-select').add(new Option(t,t,false,true));onDhikrChange()}
+function addCustomDhikr(){const t=$('custom-dhikr-input').value.trim();if(!t)return;save('custom',[...load('custom',[]),t]);$('custom-dhikr-input').value='';addDhikr(t)}
+function resetTasbih(){count=0;beads()}
+function resetAllTasbih(){count=total=daily.c=0;beads()}
+
+setTheme(load('dark',false));bell();bookmark();setPlace(place);setInterval(tick,1000);switchAdhkarType(new Date().getHours()<12?'morning':'evening');
+load('custom',[]).forEach(t=>$('dhikr-select').add(new Option(t,t)));beads();
+get('https://api.alquran.cloud/v1/surah').then(r=>{surahs=r.data;show('surahs-loading',false);$('surahs-loading').classList.remove('flex');filterSurahs()}).catch(()=>{$('surahs-loading').textContent='تعذّر تحميل الفهرس'});
+</script>
+<script>
+const RECITERS=[['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['مشاري راشد العفاسي','Alafasy_128kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps']];
+const BTN='px-4 py-2 rounded-2xl text-sm font-bold border border-desertGold-500/45 bg-desertGold-500/15';
+const FIELD='rounded-2xl px-3 py-2 text-sm border border-sand-300 bg-white dark:bg-dune-950';
+const h=html=>{const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild};
+const au=$('quran-audio');let at=1,plays=0;
+$('ayat-loading').before(h(`<div class="flex flex-wrap gap-2 p-3"><select id="reciter" class="${FIELD}" aria-label="القارئ">${RECITERS.map(r=>`<option value="${r[1]}">${r[0]}</option>`).join('')}</select><select id="repeat" class="${FIELD}" aria-label="تكرار الآية"><option value="1">دون تكرار</option><option value="3">كرر الآية 3</option><option value="5">كرر الآية 5</option><option value="10">كرر الآية 10</option></select><button id="playall" class="${BTN}">تشغيل السورة</button></div>`));
+$('reciter').value=load('reciter',RECITERS[0][1]);
+const pad=n=>String(n).padStart(3,'0');
+function playAyah(a){if(!cur||!ayahs[a-1])return;at=a;au.src=`https://everyayah.com/data/${$('reciter').value}/${pad(cur)}${pad(a)}.mp3`;au.play().catch(()=>toast('اضغط زر التشغيل'));
+  document.querySelectorAll('#ayat-container>span').forEach(s=>s.style.background=s.id==='a'+a?'#2E9E6B33':'');$('a'+a)?.scrollIntoView({block:'nearest'})}
+au.onended=()=>{if(++plays<+$('repeat').value)return au.play();plays=0;if(at<ayahs.length)playAyah(at+1)};
+au.onerror=()=>au.getAttribute('src')&&toast('تعذّر تشغيل التلاوة، جرّب قارئًا آخر');
+$('playall').onclick=()=>{plays=0;playAyah(1)};
+$('reciter').onchange=()=>{save('reciter',$('reciter').value);if(!au.paused){plays=0;playAyah(at)}};
+const baseOpen=openSurah;openSurah=async(n,g)=>{au.pause();const p=baseOpen(n,g);au.removeAttribute('src');await p};
+
+document.body.append(h(`<dialog id="sheet" class="rounded-3xl p-4 w-[92%] max-w-lg max-h-[80vh] bg-sand-50 text-dune-900 dark:bg-dune-900 dark:text-sand-100 border border-desertGold-500"><form method="dialog"><button class="${BTN}">إغلاق</button></form><div id="sheet-body" class="mt-3 space-y-3 leading-loose"></div></dialog>`));
+const sheet=html=>{$('sheet-body').innerHTML=html;if(!$('sheet').open)$('sheet').showModal()};
+$('ayat-container').addEventListener('click',async e=>{const s=e.target.closest('span[id^=a]');if(!s||e.target.classList.contains('ayah-marker'))return;const a=+s.id.slice(1),n=cur;
+  sheet(`<p class="font-bold">التفسير الميسر، الآية ${a}</p><p id="taf">جارٍ التحميل</p><button id="tplay" class="${BTN}">استمع</button> <button id="tmark" class="${BTN}">احفظ الموضع</button>`);
+  $('tplay').onclick=()=>{$('sheet').close();plays=0;playAyah(a)};$('tmark').onclick=()=>{$('sheet').close();saveCurrentBookmark(a)};
+  const t=$('taf');try{t.textContent=(await get(`https://api.alquran.cloud/v1/ayah/${n}:${a}/ar.muyassar`)).data.text}catch{t.textContent='تعذّر جلب التفسير'}});
+
+$('tab-quran').prepend(h(`<div class="flex gap-2"><input id="word" class="${FIELD} flex-1" placeholder="ابحث في الآيات"><button id="seek" class="${BTN}">بحث</button></div>`));
+$('seek').onclick=async()=>{const w=$('word').value.trim();if(!w)return;sheet('<p>جارٍ البحث</p>');
+  try{const m=(await get(`https://api.alquran.cloud/v1/search/${encodeURIComponent(w)}/all/quran-simple-clean`)).data.matches;
+    sheet(`<p class="font-bold">النتائج: ${m.length}</p>`+m.slice(0,100).map(x=>`<button class="block w-full text-right border-b border-desertGold-500/30 py-2" data-s="${x.surah.number}" data-a="${x.numberInSurah}">${x.text}<br><small>${x.surah.name}، ${x.numberInSurah}</small></button>`).join(''))}catch{sheet('<p>لا نتائج، أو تعذّر الاتصال.</p>')}};
+$('word').onkeydown=e=>e.key==='Enter'&&$('seek').click();
+$('sheet-body').addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;$('sheet').close();await openSurah(+b.dataset.s);const s=$('a'+b.dataset.a);if(s){s.style.background='#2E9E6B33';s.scrollIntoView({block:'center'})}});
+
+$('tab-prayers').append(h(`<div class="${CARD} space-y-3"><h3 class="font-extrabold">ختمة القرآن</h3><div class="flex gap-2 items-center flex-wrap"><label>المدة بالأيام <input id="kdays" type="number" min="1" max="604" class="${FIELD} w-24"></label><button id="kstart" class="${BTN}">ابدأ ختمة</button></div><p id="kinfo"></p><div class="flex gap-2"><button id="kread" class="${BTN}">اقرأ ورد اليوم</button><button id="kdone" class="${BTN}">أتممت الورد</button></div></div>`));
+let khatma=load('khatma',null);
+const wird=()=>({from:khatma.page,to:Math.min(604,khatma.page+Math.ceil((605-khatma.page)/Math.max(1,khatma.days-khatma.done))-1)});
+function drawKhatma(){$('kread').hidden=$('kdone').hidden=!khatma||khatma.page>604;
+  if(!khatma){$('kinfo').textContent='حدد المدة لنحسب وردك اليومي.';return}
+  $('kdays').value=khatma.days;if(khatma.page>604){$('kinfo').textContent='أتممت الختمة، تقبل الله منك.';return}
+  const w=wird();$('kinfo').textContent=`ورد اليوم: الصفحات ${w.from} إلى ${w.to}. أنجزت ${Math.round((khatma.page-1)/6.04)}%`}
+$('kstart').onclick=()=>{const d=Math.floor(+$('kdays').value);if(d<1||d>604)return toast('أدخل عددًا من 1 إلى 604');if(khatma&&$('kstart').textContent!=='تأكيد البدء من جديد'){$('kstart').textContent='تأكيد البدء من جديد';return}khatma={days:d,done:0,page:1};save('khatma',khatma);$('kstart').textContent='ابدأ ختمة';drawKhatma()};
+$('kdone').onclick=()=>{khatma.page=wird().to+1;khatma.done++;save('khatma',khatma);drawKhatma()};
+async function readPage(p,to){sheet('<p>جارٍ التحميل</p>');try{const d=(await get(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`)).data;
+  sheet(`<p class="font-bold">صفحة ${p}</p><p class="quran-text text-2xl">${d.ayahs.map(a=>`${a.text} ﴿${a.numberInSurah}﴾`).join(' ')}</p>`+(p<to?`<button id="knext" class="${BTN}">الصفحة التالية</button>`:''));
+  if(p<to)$('knext').onclick=()=>readPage(p+1,to)}catch{sheet('<p>تعذّر تحميل الصفحة</p>')}}
+$('kread').onclick=()=>{const w=wird();readPage(w.from,w.to)};drawKhatma();
+
+$('tab-prayers').append(h(`<button id="ramadan" class="${BTN} w-full">إمساكية رمضان</button>`));
+$('ramadan').onclick=async()=>{sheet('<p>جارٍ التحميل</p>');try{
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()),val=t=>parseInt(p.find(x=>x.type===t).value);
+  const y=val('year')+(val('month')>9?1:0);
+  const d=(await get(`https://api.aladhan.com/v1/hijriCalendar/${y}/9?latitude=${place[1]}&longitude=${place[2]}&method=3`)).data;
+  sheet(`<p class="font-bold">رمضان ${y}، ${place[0]}</p><p class="text-xs">التواريخ حسابية وقد تختلف بحسب رؤية الهلال.</p><table class="w-full text-center text-sm"><tr><th>اليوم</th><th>التاريخ</th><th>الإمساك</th><th>الإفطار</th></tr>${d.map(x=>`<tr class="border-b border-desertGold-500/25"><td>${+x.date.hijri.day}</td><td>${x.date.gregorian.date.slice(0,5)}</td><td>${x.timings.Imsak.slice(0,5)}</td><td>${x.timings.Maghrib.slice(0,5)}</td></tr>`).join('')}</table>`)}catch{sheet('<p>تعذّر جلب الإمساكية</p>')}};
+
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+document.head.append(h(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">`));
+document.head.append(h(`<style>.mpage{border:3px double #2E9E6B;border-radius:10px;padding:14px 10px;margin:0 0 14px;background:#FDFFFE;color:#0D1F16;font-family:'Amiri Quran',Amiri,serif;line-height:2.3;text-align:justify;text-align-last:center;direction:rtl}.dark .mpage{background:#10271C;color:#EAF6EF}.mname{border:2px solid #2E9E6B;border-radius:8px;text-align:center;margin:6px 0;background:#2E9E6B22}.mbas{text-align:center}.mnum{font-size:.7em;font-family:'Amiri Quran',Amiri,serif;text-align:center;border-top:1px solid #2E9E6B66;margin-top:8px}#ayat-container.quran-text{line-height:normal}</style>`));
+const ar=n=>n.toLocaleString('ar-EG',{useGrouping:false});
+function mushaf(list,surah){const pages={};list.forEach(a=>(pages[a.page]??=[]).push(a));
+  return Object.entries(pages).map(([p,items])=>`<div class="mpage">${items.map(a=>{const s=a.surah||surah;let t=a.text,head='';
+    if(a.numberInSurah===1){head=`<div class="mname">${s.name}</div>`;if(s.number!==1&&s.number!==9){head+=`<div class="mbas">${t.split(' ').slice(0,4).join(' ')}</div>`;t=t.split(' ').slice(4).join(' ')}}
+    return `${head}<span ${a.surah?'':`id="a${a.numberInSurah}"`}>${t} \u06DD${ar(a.numberInSurah)}</span> `}).join('')}<div class="mnum">${ar(+p)}</div></div>`).join('')}
+
+const prevOpen=openSurah;openSurah=async(n,g)=>{stop();await prevOpen(n,g);if(n!==cur||!ayahs.length)return;show('bismillah-header',false);
+  $('ayat-container').innerHTML=mushaf(ayahs,{number:n,name:$('reader-surah-name').textContent});const m=load('mark');if(g&&m?.n===n)$('a'+m.a)?.scrollIntoView({block:'center'})};
+readPage=async(p,to)=>{sheet('<p>جارٍ التحميل</p>');try{const d=(await get(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`)).data;
+  sheet(`<div style="font-size:${size}px">${mushaf(d.ayahs)}</div>`+(p<to?`<button id="knext" class="${BTN}">الصفحة التالية</button>`:''));if(p<to)$('knext').onclick=()=>readPage(p+1,to)}catch{sheet('<p>تعذّر تحميل الصفحة</p>')}};
+
+au.parentElement.style.display='none';
+const url=(f,s,a)=>`https://everyayah.com/data/${f}/${pad(s)}${pad(a)}.mp3`;
+let blob='',turnNo=0;
+function stop(){turnNo++;au.pause();$('playall').textContent='تشغيل السورة'}
+playAyah=async a=>{if(!cur||!ayahs[a-1])return;at=a;const mine=++turnNo,u=url($('reciter').value,cur,a);let src=u;
+  try{const r=await(await caches.open('rimal-audio')).match(u);if(r){URL.revokeObjectURL(blob);src=blob=URL.createObjectURL(await r.blob())}}catch{}
+  if(mine!==turnNo)return;au.src=src;au.play().catch(()=>stop());$('playall').textContent='إيقاف';
+  document.querySelectorAll('#ayat-container span[id^=a]').forEach(s=>s.style.background=s.id==='a'+a?'#2E9E6B44':'');$('a'+a)?.scrollIntoView({block:'nearest'})};
+au.onended=()=>{if(++plays<+$('repeat').value)return au.play();plays=0;at<ayahs.length?playAyah(at+1):stop()};
+$('playall').onclick=()=>{if($('playall').textContent==='إيقاف')return stop();plays=0;playAyah(1)};
+
+const store={};
+async function full(ed){if(store[ed])return store[ed];try{const r=await(await caches.open('rimal-text')).match('/'+ed);if(r)return store[ed]=(await r.json()).data.surahs}catch{}}
+const net=window.fetch.bind(window);
+window.fetch=async(u,o)=>{const m=String(u).match(/api\.alquran\.cloud\/v1\/(surah|page|ayah)\/([\d:]+)\/(quran-uthmani|ar\.muyassar)$/);
+  const q=m&&await full(m[3]);if(!q)return net(u,o);const [,type,id]=m;let data;
+  if(type==='surah')data=q[id-1];else if(type==='ayah'){const [s,a]=id.split(':');data=q[s-1].ayahs[a-1]}
+  else data={ayahs:q.flatMap(s=>s.ayahs.filter(a=>a.page===+id).map(a=>({...a,surah:s})))};
+  return new Response(JSON.stringify({data}))};
+
+$('ayat-loading').before(h(`<div class="px-3 pb-3 space-y-2"><div class="flex flex-wrap gap-2"><button id="dtext" class="${BTN}">تنزيل المصحف والتفسير</button><button id="dsura" class="${BTN}">تنزيل صوت السورة</button><button id="dall" class="${BTN}">تنزيل كل القرآن بصوت القارئ</button></div><p id="dstat" class="text-sm"></p></div>`));
+const say=t=>$('dstat').textContent=t;
+$('dtext').onclick=async()=>{say('جارٍ تنزيل المصحف');try{const c=await caches.open('rimal-text');for(const ed of['quran-uthmani','ar.muyassar']){const r=await net('https://api.alquran.cloud/v1/quran/'+ed);if(!r.ok)throw 0;await c.put('/'+ed,r)}say('المصحف والتفسير محفوظان على جهازك')}catch{say('تعذّر التنزيل، تحقق من الاتصال والمساحة')}};
+let busy=false,cancel=false,armed=false;
+async function download(list,btn){if(busy){cancel=true;return}busy=true;cancel=false;const label=btn.textContent,f=$('reciter').value;btn.textContent='إلغاء التنزيل';
+  try{navigator.storage?.persist?.();const c=await caches.open('rimal-audio');let i=0;
+    for(const [s,a] of list){if(cancel)break;const u=url(f,s,a);if(!await c.match(u)){const r=await net(u);if(!r.ok)throw 0;await c.put(u,r)}say(`تم ${++i} من ${list.length} آية`)}
+    say(cancel?'توقف التنزيل، ويُستكمل عند الضغط مجددًا':'اكتمل التنزيل')}catch{say('توقف التنزيل: تحقق من الاتصال والمساحة المتاحة')}
+  busy=false;btn.textContent=label}
+$('dsura').onclick=()=>cur&&download(ayahs.map(a=>[cur,a.numberInSurah]),$('dsura'));
+$('dall').onclick=async()=>{if(!busy&&!armed){armed=true;return say('الحجم كبير جدًا (قد يتجاوز 1 غيغابايت). استخدم واي فاي واضغط الزر مرة أخرى للتأكيد.')}armed=false;
+  if(busy){cancel=true;return}try{const q=(await get('https://api.alquran.cloud/v1/surah')).data;download(q.flatMap(s=>Array.from({length:s.numberOfAyahs},(_,i)=>[s.number,i+1])),$('dall'))}catch{say('تعذّر التنزيل')}};
+</script>
+<script>
+document.head.append(h(`<style>
+html:not(.dark) body{background-color:#FFFFFF}
+html:not(.dark) header{background:linear-gradient(90deg,#FFFFFF,#E4F5EC)!important}
+html:not(.dark) header h1{color:#17714A}html:not(.dark) header p,html:not(.dark) header nav button.text-sand-200{color:#2A4A3A}
+html:not(.dark) header nav{background:#fff8}
+html:not(.dark) #theme-toggle{color:#17714A;background:#fff9}
+html:not(.dark) .lhero{background:linear-gradient(135deg,#11704A,#1F8A5B 60%,#3AA876)!important}
+html:not(.dark) .lhero [class*="bg-dune-950"]{background:#06301f40!important}
+html:not(.dark) .lhero [class*="text-desertGold"]{color:#E3F8EC}
+</style>`));
+$('tab-prayers').firstElementChild.classList.add('lhero');
+$('reader-surah-name').closest('[class*="bg-gradient"]')?.classList.add('lhero');
+
+const RAWATIB={Fajr:'ركعتان قبلها',Dhuhr:'4 قبلها و2 بعدها',Maghrib:'ركعتان بعدها',Isha:'ركعتان بعدها'};
+const badge=()=>[...$('prayers-grid').children].forEach((c,i)=>{const s=RAWATIB[Object.keys(NAMES)[i]];if(s)c.append(h(`<p class="text-xs">سنة: ${s}</p>`))});
+new MutationObserver(badge).observe($('prayers-grid'),{childList:true});
+
+const SUNAN=[
+['السنن الرواتب (12 ركعة)',[['ركعتان قبل الفجر','حديث أم حبيبة: الترمذي 415، وأصله في مسلم 728'],['أربع قبل الظهر','الترمذي 415'],['ركعتان بعد الظهر','الترمذي 415'],['ركعتان بعد المغرب','الترمذي 415'],['ركعتان بعد العشاء','الترمذي 415']]],
+['الضحى والوتر وقيام الليل',[['صلاة الضحى: من بعد ارتفاع الشمس إلى قبيل الظهر','مسلم 720'],['الوتر: من بعد العشاء إلى الفجر','البخاري 998'],['قيام الليل: أفضله الثلث الأخير','البخاري 1145']]],
+['سنن يومية',[['قراءة آية الكرسي عند النوم','البخاري 2311'],['عند النوم: باسمك اللهم أموت وأحيا','البخاري 6324'],['عند الاستيقاظ: الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور','البخاري 6312'],['التسمية عند الأكل، والأكل باليمين','البخاري 5376'],['السواك عند الوضوء والصلاة','البخاري 887']]],
+['يوم الجمعة',[['الاغتسال','البخاري 877'],['قراءة سورة الكهف','رواه الحاكم'],['الإكثار من الصلاة على النبي ﷺ','أبو داود 1047']]]];
+
+const sec=h(`<section id="tab-sunan" class="tab-section hidden tab-animate space-y-4"><div class="${CARD}"><p id="third" class="font-bold"></p><p id="fast"></p><p id="week" class="text-sm mt-2"></p></div><div id="slist" class="space-y-4"></div></section>`);
+document.querySelector('main').append(sec);
+const key=d=>d.toDateString();let done=load('sunan',{});
+function weekLine(){$('week').textContent='هذا الأسبوع: '+Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return `${d.toLocaleDateString('ar',{weekday:'short'})} ${(done[key(d)]||[]).length}`}).join('، ')}
+function drawSunan(){const t=done[key(new Date())]||[];
+  $('slist').innerHTML=SUNAN.map(([title,items])=>`<div class="${CARD}"><h3 class="font-extrabold text-terracotta-500 dark:text-desertGold-400">${title}</h3>${items.map(([x,src])=>`<label class="flex gap-3 py-2 border-b border-desertGold-500/20"><input type="checkbox" class="w-5 h-5 shrink-0" value="${x}" ${t.includes(x)?'checked':''}><span>${x}<br><small class="opacity-70">${src}</small></span></label>`).join('')}</div>`).join('');weekLine()}
+$('slist').onchange=e=>{const k=key(new Date()),s=new Set(done[k]||[]);e.target.checked?s.add(e.target.value):s.delete(e.target.value);done[k]=[...s];save('sunan',done);weekLine()};
+
+function info(){
+  if(times){const mins=k=>{const [a,b]=times[k].split(':');return a*60+ +b.slice(0,2)},m=mins('Maghrib'),f=mins('Fajr')+1440,t=Math.round(f-(f-m)/3)%1440;
+    $('third').textContent=`يبدأ الثلث الأخير من الليل: ${String(t/60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
+  const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});
+  for(let i=1;i<40;i++){const d=new Date();d.setDate(d.getDate()+i);const p=fmt.formatToParts(d),v=n=>+p.find(x=>x.type===n).value,day=v('day'),month=v('month');
+    const white=day>=13&&day<=15&&!(month===12&&day===13),week=[1,4].includes(d.getDay());
+    if(month===9||(month===10&&day===1)||(month===12&&day>=10&&day<=13)||!(white||week))continue;
+    $('fast').textContent=`صيام السنة القادم: ${d.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'})} (${white?'من الأيام البيض':'الاثنين والخميس'})`;break}}
+
+const addNav=(sel,id,cls,html)=>{const b=h(`<button id="${id}" class="${cls}">${html}</button>`);b.onclick=()=>{switchTab('sunan');drawSunan();info()};document.querySelector(sel).parentElement.append(b)};
+addNav('#nav-mob-tasbih','nav-mob-sunan','mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 text-[11px]','<i class="fa-solid fa-star-and-crescent text-lg"></i><span>السنن</span>');
+addNav('#nav-desk-tasbih','nav-desk-sunan','nav-btn px-4 py-2 rounded-xl text-sm font-bold text-sand-200','السنن');
+$('nav-mob-sunan').parentElement.style.gridTemplateColumns='repeat(6,1fr)';
+drawSunan();badge();
+</script>
+<script>
+const HOW=[
+['الأساس: ركعتان',['تتوضأ وتستقبل القبلة وتنوي بقلبك.','تكبّر، ثم تقرأ الفاتحة وما تيسر من القرآن.','تركع، ثم ترفع، ثم تسجد سجدتين بينهما جلوس.','تقوم للركعة الثانية مثل الأولى، ثم تقرأ التشهد والصلاة الإبراهيمية وتسلّم.']],
+['السنن الرواتب',['تُصلى كل ركعتين بتسليم، والأربع قبل الظهر ركعتان ثم ركعتان.','سنة الفجر خفيفة، ويستحب فيها سورتا الكافرون والإخلاص (مسلم 726).']],
+['صلاة الضحى',['أقلها ركعتان، وتزيد ركعتين ركعتين.','وقتها بعد الشروق بنحو ربع ساعة إلى قبيل الظهر.']],
+['صلاة الوتر',['أقلها ركعة واحدة، ووقتها بعد العشاء إلى الفجر.','إن صليت ثلاثًا: ركعتان وتسلّم، ثم ركعة وتسلّم، أو ثلاث متصلة بتشهد واحد.','يستحب قراءة الأعلى ثم الكافرون ثم الإخلاص.','القنوت في الركعة الأخيرة، ومنه: «اللهم اهدني فيمن هديت، وعافني فيمن عافيت، وتولني فيمن توليت» (أبو داود 1425).','عند الحنفية: الوتر واجب، ثلاث ركعات بتشهدين وسلام واحد، والقنوت قبل الركوع. اتبع مذهبك.']],
+['قيام الليل',['من بعد العشاء إلى الفجر، وأفضله الثلث الأخير.','ابدأ بركعتين خفيفتين (مسلم 768)، ثم صلِّ ركعتين ركعتين (البخاري 990) بما تيسر.','اختم بالوتر. وإن كنت أوترت أول الليل فلا تعده (أبو داود 1439).']]];
+$('tab-sunan').append(h(`<div class="${CARD}"><h3 class="font-extrabold mb-2">كيف أصلي؟</h3>${HOW.map(([t,s])=>`<details class="py-2 border-b border-desertGold-500/20"><summary class="font-bold cursor-pointer">${t}</summary><ol class="list-decimal pr-5 mt-2 leading-loose">${s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}</div>`));
+
+$('tab-sunan').prepend(h(`<div class="${CARD} space-y-2"><h3 class="font-extrabold">الأيام البيض</h3><p id="wplace" class="text-sm"></p><p id="wdays" class="font-bold leading-loose"></p><button id="wgps" class="${BTN}">حدد موقعي</button><label class="block text-sm">تعديل حسب رؤية الهلال في بلدك <select id="wadj" class="${FIELD}"><option value="-1">قبل بيوم</option><option value="0">دون تعديل</option><option value="1">بعد بيوم</option></select></label></div>`));
+$('wadj').value=load('adj',0);
+async function whiteDays(){const at_=place;$('wplace').textContent=at_[0];$('wdays').textContent='جارٍ الحساب';
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()),v=t=>parseInt(p.find(x=>x.type===t).value);
+  let y=v('year'),m=v('month');const today=new Date();today.setHours(0,0,0,0);
+  try{for(let i=0;i<4;i++){
+    if(m!==9){const d=(await get(`https://api.aladhan.com/v1/hijriCalendar/${y}/${m}?latitude=${at_[1]}&longitude=${at_[2]}&method=3`)).data;
+      const list=d.filter(x=>{const n=+x.date.hijri.day;return n>=13&&n<=15&&!(m===12&&n===13)}).map(x=>{const [dd,mm,yy]=x.date.gregorian.date.split('-').map(Number);return{n:+x.date.hijri.day,d:new Date(yy,mm-1,dd+ +$('wadj').value),name:x.date.hijri.month.ar}}).filter(x=>x.d>=today);
+      if(list.length){if(at_===place)$('wdays').innerHTML=list.map(x=>`${x.n} ${x.name}: ${x.d.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'})}`).join('<br>');return}}
+    if(++m>12){m=1;y++}}}catch{$('wdays').textContent='تعذّر الحساب، تحقق من الاتصال'}}
+$('wadj').onchange=()=>{save('adj',+$('wadj').value);whiteDays()};
+$('wgps').onclick=useGPSLocation;
+new MutationObserver(whiteDays).observe($('current-city-display'),{childList:true,characterData:true,subtree:true});
+whiteDays();
+</script>
+<script>
+document.head.append(h(`<style>
+#surah-list{padding:0}
+#surah-list .srow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;width:100%;padding:14px 12px;border-bottom:1.5px solid #2E9E6B55;text-align:right}
+#surah-list .srow:nth-child(even){background:#2E9E6B12}
+.snum{width:42px;height:42px;border:2px solid #2E9E6B;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px}
+.sname{font-family:'Amiri Quran',Amiri,serif;font-size:28px;line-height:2}
+.scount{font-size:15px;font-weight:700;border-right:1.5px solid #2E9E6B55;padding-right:10px;min-width:70px;text-align:center}
+#sheet.wide{width:98%;max-width:640px;max-height:92vh;padding:10px}
+.imsak{width:100%;border-collapse:collapse;text-align:center;font-size:18px}
+.imsak th,.imsak td{border:1.5px solid #2E9E6B66;padding:10px 4px}
+.imsak th{background:#17714A;color:#fff;position:sticky;top:-10px}
+.imsak tr:nth-child(even) td{background:#2E9E6B18}
+.imsak td b{font-size:21px}
+</style>`));
+
+filterSurahs=()=>{const plain=s=>s.normalize('NFD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/ٱ/g,'ا'),q=plain($('surah-search').value.trim());
+  $('surah-list').innerHTML=surahs.filter(s=>!q||plain(s.name).includes(q)||String(s.number)===q).map(s=>`<button class="srow" onclick="openSurah(${s.number})"><span class="snum">${s.number}</span><span class="sname">${s.name}</span><span class="scount">${s.numberOfAyahs} آية</span></button>`).join('')};
+if(surahs.length)filterSurahs();
+
+$('sheet').addEventListener('close',()=>$('sheet').classList.remove('wide'));
+const t12=t=>{const [a,b]=t.slice(0,5).split(':');return `${a%12||12}:${b}`};
+$('ramadan').onclick=async()=>{sheet('<p>جارٍ التحميل</p>');$('sheet').classList.add('wide');try{
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()),v=t=>parseInt(p.find(x=>x.type===t).value);
+  const y=v('year')+(v('month')>9?1:0);
+  const d=(await get(`https://api.aladhan.com/v1/hijriCalendar/${y}/9?latitude=${place[1]}&longitude=${place[2]}&method=3`)).data;
+  sheet(`<p class="text-xl font-extrabold text-center">إمساكية رمضان ${y}</p><p class="text-center text-sm">${place[0]}. التواريخ حسابية وقد تختلف بحسب رؤية الهلال.</p><table class="imsak"><tr><th>رمضان</th><th>اليوم</th><th>الإمساك<br>صباحًا</th><th>الإفطار<br>مساءً</th></tr>${d.map(x=>{const [dd,mm,yy]=x.date.gregorian.date.split('-'),g=new Date(yy,mm-1,dd);return `<tr><td><b>${+x.date.hijri.day}</b></td><td>${g.toLocaleDateString('ar-IQ',{weekday:'long'})}<br><small>${+dd}/${+mm}</small></td><td><b>${t12(x.timings.Imsak)}</b></td><td><b>${t12(x.timings.Maghrib)}</b></td></tr>`}).join('')}</table>`)}catch{sheet('<p>تعذّر جلب الإمساكية</p>')}};
+
+const MORE=[
+['صلاة العيد',['ركعتان بلا أذان ولا إقامة (مسلم 887)، ووقتها بعد ارتفاع الشمس إلى قبيل الظهر.','في الأولى: بعد تكبيرة الإحرام 7 تكبيرات زوائد، ثم الفاتحة وسورة.','في الثانية: بعد القيام 5 تكبيرات زوائد، ثم الفاتحة وسورة (أبو داود 1149).','يستحب قراءة الأعلى والغاشية (مسلم 878)، والخطبة بعد الصلاة.','عند الحنفية: 3 تكبيرات زوائد في كل ركعة، قبل القراءة في الأولى وبعدها في الثانية. وللمذاهب خلاف في العدد، فتابع إمامك.']],
+['صلاة الميت (الجنازة)',['فرض كفاية، تُصلى قيامًا بلا ركوع ولا سجود، بأربع تكبيرات.','يقف الإمام عند رأس الرجل ووسط المرأة (أبو داود 3194).','التكبيرة الأولى: الفاتحة (البخاري 1335)، وعند الحنفية دعاء الثناء.','الثانية: الصلاة الإبراهيمية.','الثالثة: الدعاء للميت، ومنه: «اللهم اغفر له وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله» (مسلم 963). وللمرأة: اغفر لها وارحمها.','الرابعة: دعاء قصير ثم السلام.']],
+['ما هي الصلاة الإبراهيمية؟',['هي الصلاة على النبي ﷺ التي تقال بعد التشهد الأخير، وفي صلاة الجنازة.','«اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ» (البخاري 3370).']]];
+$('tab-sunan').lastElementChild.insertAdjacentHTML('beforeend',MORE.map(([t,s])=>`<details class="py-2 border-b border-desertGold-500/20"><summary class="font-bold cursor-pointer">${t}</summary><ul class="list-disc pr-5 mt-2 leading-loose">${s.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join(''));
+</script>
+<script>
+document.head.append(h(`<style>.tile{display:block;width:100%;padding:18px 10px;border:1.5px solid #2E9E6B66;border-radius:20px;font-weight:800;font-size:17px;background:#2E9E6B12}.tile span{display:block;font-size:32px}.blk{border-bottom:1.5px solid #2E9E6B44;padding:10px 0;line-height:2}</style>`));
+const open_=(title,body)=>{sheet(`<p class="text-xl font-extrabold text-center">${title}</p>${body}`);$('sheet').classList.add('wide')};
+const list=(a)=>a.map(([t,x,s])=>`<div class="blk"><p class="font-bold">${t}</p><p>${x}</p>${s?`<small>${s}</small>`:''}</div>`).join('');
+
+function zakat(){open_('حاسبة الزكاة',[['cash','المال المدخر والسيولة'],['gold','الذهب المدخر (غرام عيار 24)'],['price','سعر غرام الذهب عيار 24 بعملتك'],['debt','ديون حالّة عليك']].map(([id,t])=>`<label class="block">${t}<input id="z_${id}" type="number" min="0" inputmode="decimal" class="${FIELD} w-full"></label>`).join('')+`<p id="zres" class="font-bold blk">أدخل سعر الذهب لنحسب.</p><small>النصاب 85 غرام ذهب، والمقدار 2.5%، بعد مرور سنة هجرية. في ذهب الزينة وعروض التجارة والديون تفاصيل، فاسأل أهل العلم.</small>`);
+  const v=id=>Math.max(0,+$('z_'+id).value||0);$('sheet-body').oninput=()=>{if(!$('zres'))return;const p=v('price');if(!p)return;const w=v('cash')+v('gold')*p-v('debt'),n=85*p,f=x=>Math.round(x).toLocaleString('en');
+    $('zres').textContent=w>=n?`الزكاة: ${f(w*.025)} (النصاب ${f(n)})`:`لم يبلغ النصاب (${f(n)})`}}
+
+const FIVE=['الفجر','الظهر','العصر','المغرب','العشاء'];
+function tracker(){const k=new Date().toDateString(),log=load('plog',{}),q=load('qada',[0,0,0,0,0]),day=log[k]||{};
+  open_('متابعة الصلوات والقضاء','<p class="font-bold">صلوات اليوم</p>'+FIVE.map((n,i)=>`<div class="blk flex justify-between items-center gap-2"><b>${n}</b><span><button class="${BTN}" data-p="${i}" data-v="1">${day[i]===1?'✓ ':''}صليتها</button> <button class="${BTN}" data-p="${i}" data-v="2">${day[i]===2?'✓ ':''}فاتتني</button></span></div>`).join('')+'<p class="font-bold mt-3">الفوائت المتبقية</p>'+FIVE.map((n,i)=>`<div class="blk flex justify-between items-center"><b>${n}: ${q[i]}</b><span><button class="${BTN}" data-q="${i}" data-v="1">+</button> <button class="${BTN}" data-q="${i}" data-v="-1">قضيت واحدة</button></span></div>`).join(''));
+  $('sheet-body').querySelectorAll('[data-p],[data-q]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(b.dataset.q!=null)q[b.dataset.q]=Math.max(0,q[b.dataset.q]+v);else{const i=b.dataset.p,old=day[i],now=old===v?0:v;if(old===2)q[i]=Math.max(0,q[i]-1);if(now===2)q[i]++;day[i]=now;log[k]=day;save('plog',log)}save('qada',q);const s=$('sheet').scrollTop;tracker();$('sheet').scrollTop=s})}
+
+const DUAS=[['السفر','سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ','مسلم 1342'],['المريض','اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَاسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا','البخاري 5743'],['الكرب','لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ','البخاري 6346'],['الهم والحزن','اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ','البخاري 6369'],['الاستخارة (بعد ركعتين)','اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ','البخاري 1162'],['الخروج من المنزل','بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','أبو داود 5095'],['دخول المسجد','اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ','مسلم 713'],['الإفطار','ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ','أبو داود 2357']];
+
+const LESSON='النية أساس قبول العمل|مراتب الدين: الإسلام والإيمان والإحسان|أركان الإسلام الخمسة|الإيمان بالقدر، والعبرة بالخواتيم|رد البدع في الدين|اتقاء الشبهات وإصلاح القلب|النصيحة عماد الدين|حرمة دم المسلم وماله|فعل المأمور بقدر الاستطاعة|طيب المطعم سبب لإجابة الدعاء|ترك ما يشك فيه|ترك ما لا يعنيك|أن تحب لأخيك ما تحب لنفسك|حرمة دم المسلم إلا بالحق|قول الخير وإكرام الجار والضيف|لا تغضب|الإحسان في كل شيء|تقوى الله وحسن الخلق|احفظ الله يحفظك|الحياء من الإيمان|الإيمان ثم الاستقامة|أداء الفرائض طريق الجنة|تنوع أبواب الخير|تحريم الظلم وسعة فضل الله|أبواب الصدقة كثيرة|الصدقة على مفاصل البدن كل يوم|البر حسن الخلق|لزوم السنة وطاعة ولي الأمر|أبواب الخير وحفظ اللسان|الوقوف عند حدود الله|الزهد سبب المحبة|لا ضرر ولا ضرار|البينة على المدعي|تغيير المنكر بحسب الاستطاعة|الأخوة بين المسلمين|تفريج الكرب وطلب العلم|مضاعفة الحسنات|محبة الله لأوليائه بالنوافل|رفع الحرج عن الخطأ والنسيان والإكراه|اغتنام العمر قبل فواته|اتباع ما جاء به النبي ﷺ|سعة مغفرة الله'.split('|');
+async function nawawi(){open_('الأربعون النووية','<p>جارٍ التحميل</p>');try{const d=(await get('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi.json')).hadiths,t=Math.floor(Date.now()/864e5)%d.length;
+  open_('الأربعون النووية',`<p class="font-bold">حديث اليوم</p>`+[t,...d.keys()].map((i,n)=>`<details class="blk" ${n?'':'open'}><summary class="font-bold">الحديث ${i+1}: ${LESSON[i]||''}</summary><p>${d[i].text}</p></details>`).join(''))}catch{open_('الأربعون النووية','<p>تعذّر التحميل، تحقق من الاتصال.</p>')}}
+
+const steps=a=>a.map(([e,t],i)=>`<div class="blk flex gap-3 items-center"><span style="font-size:34px">${e}</span><p><b>${i+1}.</b> ${t}</p></div>`).join('');
+const teach=()=>open_('تعلّم الوضوء والصلاة','<p class="font-bold">الوضوء</p>'+steps([['🤍','النية بالقلب ثم «بسم الله».'],['👐','غسل الكفين ثلاثًا.'],['💧','المضمضة والاستنشاق ثلاثًا.'],['🙂','غسل الوجه ثلاثًا.'],['💪','غسل اليدين إلى المرفقين ثلاثًا، اليمنى ثم اليسرى.'],['💆','مسح الرأس والأذنين مرة.'],['🦶','غسل الرجلين إلى الكعبين ثلاثًا، اليمنى ثم اليسرى.']])+'<p class="font-bold mt-4">الصلاة</p>'+steps([['🕋','استقبل القبلة وانوِ.'],['🙌','كبّر: الله أكبر.'],['📖','اقرأ الفاتحة وسورة.'],['🙇','اركع وقل: سبحان ربي العظيم.'],['🧍','ارفع وقل: سمع الله لمن حمده، ربنا ولك الحمد.'],['🛐','اسجد وقل: سبحان ربي الأعلى.'],['🧎','اجلس وقل: رب اغفر لي، ثم اسجد ثانية.'],['☝️','بعد الركعتين والأخيرة: التشهد، وفي الأخيرة الصلاة الإبراهيمية.'],['👋','سلّم يمينًا ثم يسارًا.']]));
+
+function calendar(){const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}),adj=load('adj',0);
+  const hij=d=>{const x=new Date(d);x.setDate(x.getDate()-adj);const p=fmt.formatToParts(x);return[+p.find(a=>a.type==='day').value,+p.find(a=>a.type==='month').value]};
+  const EV={'1/1':'رأس السنة الهجرية','10/1':'عاشوراء','1/9':'أول رمضان','1/10':'عيد الفطر','9/12':'يوم عرفة','10/12':'عيد الأضحى'},found=[],seen={};
+  for(let i=0;i<385;i++){const d=new Date();d.setDate(d.getDate()+i);const e=EV[hij(d).join('/')];if(e&&!seen[e]){seen[e]=1;found.push([e,d.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),i?`بعد ${i} يومًا`:'اليوم'])}}
+  const s=new Date();while(hij(s)[0]>1)s.setDate(s.getDate()-1);const m=hij(s)[1];let cells='<span></span>'.repeat(s.getDay());
+  for(const d=new Date(s);hij(d)[1]===m;d.setDate(d.getDate()+1))cells+=`<span style="padding:4px;border-radius:8px;${d.toDateString()===new Date().toDateString()?'background:#17714A;color:#fff':''}"><b>${hij(d)[0]}</b><br><small>${d.getDate()}</small></span>`;
+  open_('التقويم الهجري',`<p class="text-center font-bold">${s.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'})}</p><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px">${['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'].map(x=>`<small>${x}</small>`).join('')}${cells}</div><p class="font-bold mt-3">المناسبات القادمة</p>${list(found)}<small>حسابي، وقد يختلف برؤية الهلال.</small>`)}
+
+const TOOLS=[['💰','حاسبة الزكاة',zakat],['✅','الصلوات والقضاء',tracker],['🤲','أدعية مصنفة',()=>open_('أدعية مصنفة',list(DUAS))],['📚','الأربعون النووية',nawawi],['💧','الوضوء والصلاة',teach],['🗓️','التقويم الهجري',calendar]];
+const more=h(`<section id="tab-more" class="tab-section hidden tab-animate"><div class="grid grid-cols-2 gap-3"></div></section>`);document.querySelector('main').append(more);
+TOOLS.forEach(([e,t,f])=>{const b=h(`<button class="tile"><span>${e}</span>${t}</button>`);b.onclick=f;more.firstElementChild.append(b)});
+const add=(ref,id,cls,html)=>{const b=h(`<button id="${id}" class="${cls}">${html}</button>`);b.onclick=()=>switchTab('more');$(ref).parentElement.append(b)};
+add('nav-mob-sunan','nav-mob-more','mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 text-[11px]','<i class="fa-solid fa-table-cells-large text-lg"></i><span>المزيد</span>');
+add('nav-desk-sunan','nav-desk-more','nav-btn px-4 py-2 rounded-xl text-sm font-bold text-sand-200','المزيد');
+$('nav-mob-more').parentElement.style.gridTemplateColumns='repeat(7,1fr)';
+</script>
+<script>
+const NM='الله:المعبود بحق|الرحمن:واسع الرحمة|الرحيم:يرحم المؤمنين|الملك:مالك كل شيء|القدوس:المنزه عن النقص|السلام:السالم من العيوب|المؤمن:واهب الأمن|المهيمن:الرقيب الحافظ|العزيز:الغالب|الجبار:القاهر، جابر الكسر|المتكبر:العظيم المتعالي|الخالق:موجد الخلق|البارئ:المنشئ من العدم|المصور:مانح الصور|الغفار:كثير المغفرة|القهار:الغالب على خلقه|الوهاب:كثير العطاء|الرزاق:متكفل بالأرزاق|الفتاح:يفتح أبواب الخير|العليم:محيط بكل علم|القابض:يقبض بحكمته|الباسط:يوسع الرزق|الخافض:يخفض من يشاء|الرافع:يرفع من يشاء|المعز:واهب العزة|المذل:يذل من يستحق|السميع:يسمع كل شيء|البصير:يرى كل شيء|الحكم:الفاصل بين خلقه|العدل:لا يظلم|اللطيف:الرفيق بعباده|الخبير:العالم بالخفايا|الحليم:لا يعجل بالعقوبة|العظيم:له العظمة|الغفور:ساتر الذنوب|الشكور:يثيب على القليل|العلي:الرفيع القدر|الكبير:أكبر من كل شيء|الحفيظ:حافظ خلقه|المقيت:معطي الأقوات|الحسيب:الكافي المحاسب|الجليل:صاحب الجلال|الكريم:الجواد|الرقيب:المطلع|المجيب:يجيب الدعاء|الواسع:وسع كل شيء|الحكيم:يضع الأمور مواضعها|الودود:المحب لأوليائه|المجيد:العظيم الشرف|الباعث:يبعث الخلق|الشهيد:لا يغيب عنه شيء|الحق:الثابت وجوده|الوكيل:الكافي من توكل عليه|القوي:تام القوة|المتين:الشديد القوة|الولي:ناصر المؤمنين|الحميد:المستحق للحمد|المحصي:أحصى كل شيء|المبدئ:بدأ الخلق|المعيد:يعيد الخلق|المحيي:واهب الحياة|المميت:مقدر الموت|الحي:لا يموت|القيوم:القائم بكل شيء|الواجد:الغني الذي لا يعوزه شيء|الماجد:كثير الكرم|الواحد:لا شريك له|الصمد:المقصود في الحاجات|القادر:لا يعجزه شيء|المقتدر:تام القدرة|المقدم:يقدم من يشاء|المؤخر:يؤخر من يشاء|الأول:ليس قبله شيء|الآخر:ليس بعده شيء|الظاهر:ليس فوقه شيء|الباطن:ليس دونه شيء|الوالي:المتصرف في خلقه|المتعالي:المرتفع عن النقص|البر:كثير الإحسان|التواب:يقبل التوبة|المنتقم:يعاقب المجرمين|العفو:يمحو الذنوب|الرؤوف:شديد الرحمة|مالك الملك:المتصرف في ملكه|ذو الجلال والإكرام:أهل التعظيم|المقسط:العادل|الجامع:يجمع الخلق|الغني:لا يحتاج إلى أحد|المغني:يغني من يشاء|المانع:يمنع بحكمته|الضار:يقدر الضر بحكمته|النافع:مقدر النفع|النور:منور السماوات والأرض|الهادي:المرشد|البديع:المبدع بلا مثال|الباقي:الدائم|الوارث:الباقي بعد خلقه|الرشيد:المرشد للصواب|الصبور:لا يعاجل العصاة';
+const names=()=>open_('أسماء الله الحسنى',`<div class="grid grid-cols-2 gap-2 mt-3">${NM.split('|').map(x=>{const [n,m]=x.split(':');return `<div class="tile text-center"><p class="font-amiri text-2xl">${n}</p><small>${m}</small></div>`}).join('')}</div><small>سرد الأسماء على رواية الترمذي المشهورة، وفي ثبوت سردها خلاف.</small>`);
+
+async function test(n=112){open_('اختبار الحفظ',`<select id="tsel" class="${FIELD} w-full">${surahs.map(s=>`<option value="${s.number}">${s.name}</option>`).join('')}</select><p class="text-sm">خمّن الكلمة المخفية ثم اضغط عليها.</p><div id="tq" class="font-amiri text-2xl" style="line-height:2.6">جارٍ التحميل</div>`);
+  const sel=$('tsel');sel.value=n;sel.onchange=()=>test(+sel.value);
+  try{const d=(await get(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`)).data;if(+sel.value!==n)return;
+    $('tq').innerHTML=d.ayahs.map(a=>a.text.split(' ').map(w=>Math.random()<.3?`<button class="hid" style="border-bottom:3px solid #2E9E6B;color:transparent">${w}</button>`:w).join(' ')+` ﴿${a.numberInSurah}﴾`).join(' ');
+    $('tq').querySelectorAll('.hid').forEach(b=>b.onclick=()=>b.style.color='#2E9E6B')}catch{$('tq').textContent='تعذّر التحميل'}}
+
+const AY=['2:152','2:186','2:286','3:139','13:28','14:7','39:53','65:3','94:5','93:5','2:153','29:69'];
+const HD=[['إنما الأعمال بالنيات','البخاري 1'],['لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه','البخاري 13'],['من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت','البخاري 6018'],['الكلمة الطيبة صدقة','البخاري 2989'],['لا تغضب','البخاري 6116'],['خيركم من تعلم القرآن وعلمه','البخاري 5027'],['الدين النصيحة','مسلم 55']];
+const dayN=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),hd=HD[dayN%HD.length],ay=AY[dayN%AY.length];
+$('tab-prayers').append(h(`<div class="${CARD} space-y-3"><h3 class="font-extrabold">آية اليوم</h3><p id="daya" class="font-amiri text-2xl leading-loose">جارٍ التحميل</p><h3 class="font-extrabold">حديث اليوم</h3><p>«${hd[0]}» <small>(${hd[1]})</small></p></div>`));
+get(`https://api.alquran.cloud/v1/ayah/${ay}/quran-uthmani`).then(r=>$('daya').textContent=`﴿${r.data.text}﴾ [${ay}]`).catch(()=>$('daya').textContent='تعذّر تحميل الآية');
+
+const hajj=()=>open_('مناسك العمرة والحج','<p class="font-bold">العمرة</p>'+steps([['🤍','الإحرام من الميقات ثم التلبية: «لبيك اللهم لبيك، لبيك لا شريك لك لبيك، إن الحمد والنعمة لك والملك، لا شريك لك».'],['🕋','الطواف 7 أشواط من الحجر الأسود، وبين الركن اليماني والحجر: «ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار».'],['🙏','ركعتان خلف مقام إبراهيم إن تيسر.'],['🚶','السعي 7 أشواط، يبدأ بالصفا وينتهي بالمروة.'],['✂️','الحلق أو التقصير، وبه تتم العمرة.']])+'<p class="font-bold mt-4">الحج (التمتع، بعد العمرة)</p>'+steps([['⛺','8 ذي الحجة: الإحرام بالحج والتوجه إلى منى.'],['⛰️','9: الوقوف بعرفة إلى الغروب، ثم المبيت بمزدلفة.'],['🪨','10: رمي جمرة العقبة بسبع حصيات، ثم الهدي، ثم الحلق أو التقصير.'],['🕋','طواف الإفاضة وسعي الحج.'],['🌙','11 و12 (و13 لمن تأخر): المبيت بمنى ورمي الجمرات الثلاث.'],['👋','طواف الوداع قبل السفر.']])+'<small>للأحكام والأعذار تفاصيل، فاسأل مرشد حملتك.</small>');
+
+const ST=[['آدم عليه السلام','أول البشر، علّمه الله الأسماء، ولما أخطأ تاب فتاب الله عليه.'],['نوح عليه السلام','دعا قومه زمنًا طويلًا بصبر، وصنع السفينة فنجا المؤمنون من الطوفان.'],['إبراهيم عليه السلام','دعا إلى التوحيد، ونجاه الله من النار، وبنى الكعبة مع ابنه إسماعيل.'],['يوسف عليه السلام','صبر على حسد إخوته والسجن، ثم أكرمه الله فعفا عنهم.'],['موسى عليه السلام','أرسله الله إلى فرعون، وشق له البحر فنجا هو وقومه.'],['يونس عليه السلام','التقمه الحوت فسبّح ودعا الله فنجاه.'],['محمد ﷺ','خاتم الأنبياء، عُرف بالصادق الأمين، وأرسله الله رحمة للعالمين.']];
+function kids(){open_('قسم الأطفال','<p class="font-bold">قصار السور (كل آية 3 مرات)</p><div id="kq" class="grid grid-cols-2 gap-2"></div><p class="font-bold mt-4">قصص الأنبياء</p>'+list(ST));
+  surahs.filter(s=>s.number>=105||s.number===1).forEach(s=>{const b=h(`<button class="tile">${s.name}</button>`);b.onclick=async()=>{$('sheet').close();switchTab('quran');await openSurah(s.number);$('repeat').value='3';plays=0;playAyah(1)};$('kq').append(b)})}
+
+function backup(){open_('النسخ الاحتياطي',`<p>يحفظ الختمة والفوائت وموضع القراءة والإعدادات. لا يشمل التلاوات المنزّلة.</p><button id="bsave" class="${BTN} w-full">تنزيل نسخة</button><label class="block">استرجاع من ملف<input id="bload" type="file" accept=".json" class="${FIELD} w-full"></label><p id="bmsg"></p>`);
+  $('bsave').onclick=()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('rimal3_')).forEach(k=>o[k]=localStorage.getItem(k));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='salati-backup.json';a.click();$('bmsg').textContent='تم تنزيل النسخة'};
+  $('bload').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text()),items=Object.entries(o).filter(([k,v])=>k.startsWith('rimal3_')&&typeof v==='string');if(!items.length)throw 0;items.forEach(([k,v])=>{JSON.parse(v);localStorage.setItem(k,v)});location.reload()}catch{$('bmsg').textContent='الملف غير صالح'}}}
+
+[['✨','أسماء الله الحسنى',names],['🧠','اختبار الحفظ',()=>test()],['🕋','العمرة والحج',hajj],['🧒','قسم الأطفال',kids],['💾','النسخ الاحتياطي',backup]].forEach(([e,t,f])=>{const b=h(`<button class="tile"><span>${e}</span>${t}</button>`);b.onclick=f;more.firstElementChild.append(b)});
+</script>
+<script>
+$('tab-sunan').lastElementChild.insertAdjacentHTML('beforeend',`<details class="py-2 border-b border-desertGold-500/20"><summary class="font-bold cursor-pointer">صلاة التراويح</summary><ul class="list-disc pr-5 mt-2 leading-loose">${['سنة مؤكدة في ليالي رمضان، وفضلها: «من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» (البخاري 37).','وقتها بعد صلاة العشاء وسنتها إلى الفجر.','تُصلى ركعتين ركعتين، وتسلّم بعد كل ركعتين، ويستريح المصلي بعد كل أربع.','عدد الركعات: 20 عند جمهور المذاهب الأربعة، ومن صلى 8 فحسن (البخاري 1147)، والأمر واسع.','تُختم بالوتر، وصلاتها جماعة في المسجد أفضل عند الجمهور، وتصح في البيت.','من صلى مع الإمام حتى ينصرف كُتب له قيام ليلة (الترمذي 806).'].map(x=>`<li>${x}</li>`).join('')}</ul></details>`);
+</script>
+<template id="pro"><style>
+#tab-prayers>div:first-child{background:linear-gradient(180deg,rgba(4,20,14,0) 34%,#0B2A1D 54%,#06180F),url(data:image/jpeg;base64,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) center top/100% auto no-repeat!important;padding:52% 16px 18px!important;border:0!important;border-radius:22px!important;box-shadow:0 14px 32px -16px #06301f99!important}
+#tab-prayers>div:first-child>i{display:none}
+#tab-prayers>div:first-child [class*="min-w-"]{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(8px);border-radius:16px;padding:12px;min-width:0;text-align:center}
+#countdown-timer{letter-spacing:.04em!important;color:#fff!important;font-family:Tajawal,sans-serif;font-variant-numeric:tabular-nums}
+html:not(.dark) body{background:#F4F7F5!important}
+body.desert-pattern,.dark .desert-pattern{background-image:none}
+header{box-shadow:0 1px 0 #2E9E6B22!important}
+html:not(.dark) header{background:#fff!important}
+main .rounded-3xl{border-radius:18px;box-shadow:0 2px 12px -6px #06301f33}
+#prayers-grid{display:block;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 2px 12px -6px #06301f33}
+.dark #prayers-grid{background:#10271C}
+#prayers-grid>div{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:right;padding:13px 18px;border:0;border-bottom:1px solid #2E9E6B22;border-radius:0;box-shadow:none;background:transparent;animation:none}
+#prayers-grid>div>p:nth-child(1){font-size:18px}
+#prayers-grid>div>p:nth-child(2){font-size:23px;grid-column:2;grid-row:1/span 2}
+#prayers-grid>div>p:nth-child(3){grid-column:1;opacity:.65}
+#prayers-grid>div.next-prayer-pulse{background:#17714A;color:#fff}
+#prayers-grid>div.next-prayer-pulse p{color:#fff!important}
+.tile{background:#fff;border:1px solid #2E9E6B2e;box-shadow:0 2px 10px -6px #06301f40}
+.dark .tile{background:#10271C}
+
+/* 3D */
+#tab-prayers>div:first-child{box-shadow:0 2px 0 #fff6 inset,0 8px 0 #0a3b28,0 22px 30px -10px #06301f99!important;margin-bottom:8px}
+#tab-prayers>div:first-child [class*="min-w-"]{box-shadow:0 1px 0 #ffffff55 inset,0 6px 0 #00000055,0 14px 20px -8px #000a}
+#countdown-timer{text-shadow:0 1px 0 #9bbcae,0 2px 0 #6f9686,0 3px 0 #47705f,0 6px 10px #0009}
+main .rounded-3xl,#prayers-grid,#sheet{border:1px solid #2E9E6B2e!important;box-shadow:0 1px 0 #fff inset,0 5px 0 #BFD9CC,0 16px 22px -12px #06301f66!important;margin-bottom:6px}
+.dark main .rounded-3xl,.dark #prayers-grid,.dark #sheet{box-shadow:0 1px 0 #ffffff14 inset,0 5px 0 #04100a,0 16px 22px -12px #000!important}
+#tab-prayers>div:first-child.rounded-3xl{box-shadow:0 8px 0 #0a3b28,0 22px 30px -10px #06301f99!important}
+main button:not(.hid):not(.srow),#sheet button:not(.hid),#theme-toggle{box-shadow:0 1px 0 #ffffff70 inset,0 4px 0 #0d5437aa,0 8px 12px -6px #0007;transition:transform .1s,box-shadow .1s}
+main button:not(.hid):not(.srow):active,#sheet button:not(.hid):active,#theme-toggle:active{transform:translateY(4px);box-shadow:0 0 0 #0d5437,0 2px 4px -2px #0007}
+.tile{background:linear-gradient(160deg,#fff,#DDF0E5)}.dark .tile{background:linear-gradient(160deg,#1a3d2b,#10271C)}
+.tile span{filter:drop-shadow(0 5px 3px #0005)}
+#prayers-grid>div.next-prayer-pulse{background:linear-gradient(180deg,#23986a,#11593A);box-shadow:0 2px 0 #ffffff55 inset,0 -3px 0 #0004 inset}
+nav.fixed{box-shadow:0 -8px 20px -10px #06301f66}
+.mob-nav-btn.font-bold i{transform:translateY(-3px);text-shadow:0 4px 5px #0006}
+</style>
+</template>
+<script>document.head.insertAdjacentHTML('beforeend',document.getElementById('pro').innerHTML)</script>
+</body>
+</html>
