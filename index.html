@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رِمال | القرآن الكريم وأوقات الصلاة</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Tajawal (UI) & Amiri (Quran) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tone.js for gentle synthetic Adhan chime fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Tailwind Custom Desert Palette -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                        amiri: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        sand: {
+                            50: '#FCF9F4',
+                            100: '#F6EFE4',
+                            200: '#EBDCC7',
+                            300: '#DFC7A6',
+                            400: '#CFA97A',
+                            500: '#BC8A52',
+                        },
+                        terracotta: {
+                            400: '#D47A5A',
+                            500: '#B85D3B',
+                            600: '#9A482A',
+                            700: '#7C381F',
+                        },
+                        dune: {
+                            700: '#4A3628',
+                            800: '#35261B',
+                            900: '#241911',
+                            950: '#160F0A',
+                        },
+                        desertGold: {
+                            300: '#E8CC8C',
+                            400: '#D4B062',
+                            500: '#C29B48',
+                            600: '#A37F33',
+                        }
+                    },
+                    boxShadow: {
+                        'desert': '0 12px 35px -10px rgba(74, 54, 40, 0.14)',
+                        'desert-lg': '0 20px 45px -12px rgba(74, 54, 40, 0.22)',
+                        'gold-glow': '0 6px 24px -4px rgba(194, 155, 72, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.7;
+        }
+
+        /* Subtle warm desert dune / geometric texture */
+        .desert-pattern {
+            background-image:
+                radial-gradient(rgba(194, 155, 72, 0.14) 1px, transparent 1px),
+                radial-gradient(rgba(184, 93, 59, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .dark .desert-pattern {
+            background-image:
+                radial-gradient(rgba(212, 176, 98, 0.09) 1px, transparent 1px),
+                radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        /* Decorative Ayah number rosette */
+        .ayah-marker {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.95em;
+            height: 1.95em;
+            margin: 0 0.28em;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.6em;
+            font-weight: 800;
+            color: #9A482A;
+            border: 1.5px solid #C29B48;
+            border-radius: 9999px;
+            vertical-align: middle;
+            line-height: 1;
+            background: rgba(194, 155, 72, 0.12);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .ayah-marker:hover {
+            background: #C29B48;
+            color: #160F0A;
+            transform: scale(1.1);
+        }
+        .dark .ayah-marker {
+            color: #E8CC8C;
+            border-color: rgba(212, 176, 98, 0.65);
+            background: rgba(212, 176, 98, 0.12);
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(154, 72, 42, 0.28); border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: rgba(212, 176, 98, 0.3); }
+
+        /* Pulse animation for next prayer card */
+        @keyframes desertPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(194, 155, 72, 0.45); }
+            50% { box-shadow: 0 0 0 11px rgba(194, 155, 72, 0); }
+        }
+        .next-prayer-pulse {
+            animation: desertPulse 2.6s infinite;
+        }
+
+        /* Smooth fade transition for tab switching */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-animate {
+            animation: fadeUp 0.3s ease-out forwards;
+        }
+
+        audio {
+            height: 40px;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-dune-900 dark:bg-dune-950 dark:text-sand-100 desert-pattern min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert()) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Header & Desktop Navigation -->
+    <header class="sticky top-0 z-40 bg-dune-900/95 dark:bg-[#120C08]/95 backdrop-blur-md text-sand-50 shadow-lg border-b border-desertGold-500/30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-desertGold-300 via-desertGold-500 to-terracotta-500 flex items-center justify-center text-dune-950 shadow-gold-glow shrink-0">
+                    <i class="fa-solid fa-mosque text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight text-desertGold-300 tracking-wide">رِمال</h1>
+                    <p class="text-[11px] text-sand-200/80 hidden sm:block">القرآن الكريم • الأذان • القبلة • الأذكار</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden lg:flex items-center bg-dune-950/70 p-1 rounded-2xl border border-desertGold-500/20 gap-1">
+                <button onclick="switchTab('prayers')" id="nav-desk-prayers" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-l from-desertGold-400 to-desertGold-500 text-dune-950 shadow">
+                    <i class="fa-solid fa-clock"></i> الصلاة
+                </button>
+                <button onclick="switchTab('quran')" id="nav-desk-quran" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-book-quran"></i> القرآن الكريم
+                </button>
+                <button onclick="switchTab('qibla')" id="nav-desk-qibla" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-compass"></i> القبلة
+                </button>
+                <button onclick="switchTab('adhkar')" id="nav-desk-adhkar" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-sun"></i> الأذكار
+                </button>
+                <button onclick="switchTab('tasbih')" id="nav-desk-tasbih" class="nav-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 text-sand-200 hover:text-white">
+                    <i class="fa-solid fa-fingerprint"></i> المسبحة
+                </button>
+            </nav>
+
+            <!-- Theme Toggle -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" id="theme-toggle" title="تبديل الوضع الليلي / النهاري" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-desertGold-300 flex items-center justify-center transition-colors border border-desertGold-500/25">
+                    <i class="fa-solid fa-moon text-lg" id="theme-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 pb-24 lg:pb-12">
+
+        <!-- ========================================================== -->
+        <!-- 1. PRAYER TIMES & ADHAN                                    -->
+        <!-- ========================================================== -->
+        <section id="tab-prayers" class="tab-section tab-animate space-y-6">
+
+            <!-- Hero Countdown Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-dune-900 via-dune-800 to-terracotta-700 text-sand-50 p-6 sm:p-8 shadow-desert-lg border border-desertGold-500/35">
+                <i class="fa-solid fa-kaaba absolute -left-8 -bottom-10 text-[150px] sm:text-[200px] text-white/5 pointer-events-none"></i>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/25 backdrop-blur-sm border border-desertGold-400/35 text-desertGold-300 text-xs sm:text-sm font-semibold">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span id="current-city-display">تكريت، العراق</span>
+                        </div>
+                        <h2 id="hijri-date" class="text-2xl sm:text-3xl font-extrabold text-white">-- -- ---- هـ</h2>
+                        <p id="gregorian-date" class="text-sand-200/85 text-sm sm:text-base font-medium">-- / -- / ---- م</p>
+                    </div>
+
+                    <!-- Countdown Box -->
+                    <div class="bg-dune-950/45 backdrop-blur-md rounded-2xl p-5 border border-desertGold-400/35 min-w-[270px] text-center lg:text-left">
+                        <p class="text-xs sm:text-sm text-desertGold-300 font-semibold mb-1">
+                            الصلاة القادمة: <span id="next-prayer-name" class="font-extrabold text-white">--</span>
+                        </p>
+                        <div id="countdown-timer" class="text-3xl sm:text-4xl font-black tracking-widest text-desertGold-400 font-mono" dir="ltr">
+                            --:--:--
+                        </div>
+                        <p id="next-prayer-time-label" class="text-xs text-sand-200/80 mt-1.5">موعد الأذان: --:--</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- City Controls & Adhan -->
+            <div class="bg-sand-100/80 dark:bg-dune-900 rounded-3xl p-4 sm:p-5 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 flex flex-col lg:flex-row gap-4 items-stretch lg:items-end justify-between">
+                <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                    <!-- Preset City -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-dune-700 dark:text-desertGold-300 mb-1.5">اختر المدينة</label>
+                        <select id="city-preset" onchange="onPresetCityChange()" class="w-full bg-white dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                            <option value="Tikrit|Iraq|تكريت، العراق" selected>تكريت، العراق</option>
+                            <option value="Baghdad|Iraq|بغداد، العراق">بغداد، العراق</option>
+                            <option value="Basra|Iraq|البصرة، العراق">البصرة، العراق</option>
+                            <option value="Mosul|Iraq|الموصل، العراق">الموصل، العراق</option>
+                            <option value="Erbil|Iraq|أربيل، العراق">أربيل، العراق</option>
+                            <option value="Najaf|Iraq|النجف، العراق">النجف، العراق</option>
+                            <option value="Karbala|Iraq|كربلاء، العراق">كربلاء، العراق</option>
+                            <option value="Makkah|Saudi Arabia|مكة المكرمة">مكة المكرمة، السعودية</option>
+                            <option value="Madinah|Saudi Arabia|المدينة المنورة">المدينة المنورة، السعودية</option>
+                            <option value="Cairo|Egypt|القاهرة، مصر">القاهرة، مصر</option>
+                            <option value="Amman|Jordan|عمّان، الأردن">عمّان، الأردن</option>
+                            <option value="Riyadh|Saudi Arabia|الرياض، السعودية">الرياض، السعودية</option>
+                            <option value="Dubai|UAE|دبي، الإمارات">دبي، الإمارات</option>
+                        </select>
+                    </div>
+
+                    <!-- Manual Search -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-dune-700 dark:text-desertGold-300 mb-1.5">بحث عن مدينة أخرى</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="custom-city-input" onkeydown="if(event.key==='Enter') searchCustomCity()" placeholder="مثال: Kirkuk أو London" class="w-full bg-white dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                            <button onclick="searchCustomCity()" class="px-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-bold transition-colors shrink-0">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="useGPSLocation()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white dark:bg-dune-800 text-dune-800 dark:text-sand-100 border border-sand-300 dark:border-desertGold-500/25 text-sm font-bold hover:border-desertGold-500 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crosshairs text-terracotta-500"></i> GPS
+                    </button>
+                    <button onclick="toggleAdhanAlert()" id="adhan-toggle-btn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white dark:bg-dune-800 text-dune-800 dark:text-sand-100 border border-sand-300 dark:border-desertGold-500/25 text-sm font-bold hover:border-desertGold-500 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bell-slash text-sand-400" id="adhan-toggle-icon"></i>
+                        <span id="adhan-toggle-text">الأذان: متوقف</span>
+                    </button>
+                    <button onclick="testAdhanSound()" class="px-4 py-2.5 rounded-2xl bg-desertGold-500/20 text-dune-900 dark:text-desertGold-300 border border-desertGold-500/45 text-sm font-bold hover:bg-desertGold-500/30 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i> تجربة الصوت
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="prayers-loading" class="hidden flex-col items-center justify-center py-12 gap-3">
+                <div class="w-10 h-10 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                <p class="text-sm text-dune-700 dark:text-sand-200">جاري جلب أوقات الصلاة...</p>
+            </div>
+
+            <!-- Prayer Cards Grid -->
+            <div id="prayers-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+
+            <!-- Quick Bookmark Return Banner (if saved) -->
+            <div id="home-bookmark-card" class="hidden rounded-3xl bg-white dark:bg-dune-900 p-4 sm:p-5 shadow-desert border border-desertGold-500/40 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-desertGold-500/15 text-terracotta-500 dark:text-desertGold-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bookmark text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-dune-700/75 dark:text-sand-300/75">متابعة القراءة من حيث توقفت</p>
+                        <p id="home-bookmark-text" class="text-sm sm:text-base font-extrabold text-dune-900 dark:text-desertGold-300">--</p>
+                    </div>
+                </div>
+                <button onclick="openBookmarkedSurah(true)" class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-terracotta-500 to-terracotta-600 hover:from-terracotta-600 hover:to-terracotta-700 text-white text-sm font-bold shadow transition-all">
+                    فتح السورة <i class="fa-solid fa-arrow-left mr-1"></i>
+                </button>
+            </div>
+
+            <!-- Playing Adhan Banner -->
+            <div id="adhan-playing-banner" class="hidden rounded-2xl bg-desertGold-500/15 border border-desertGold-500/50 p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-desertGold-500 text-dune-950 flex items-center justify-center animate-pulse">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-dune-900 dark:text-desertGold-300" id="adhan-banner-title">جاري تشغيل الأذان...</p>
+                        <p class="text-xs text-dune-700 dark:text-sand-200/80">حيّ على الصلاة، حيّ على الفلاح</p>
+                    </div>
+                </div>
+                <button onclick="stopAdhanSound()" class="px-4 py-1.5 rounded-xl bg-terracotta-500 text-white text-xs font-bold hover:bg-terracotta-600">إيقاف</button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 2. QURAN READER & AUDIO                                    -->
+        <!-- ========================================================== -->
+        <section id="tab-quran" class="tab-section hidden tab-animate space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Surah List Sidebar -->
+                <div class="lg:col-span-4 bg-white dark:bg-dune-900 rounded-3xl shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 overflow-hidden flex flex-col max-h-[75vh]">
+                    <div class="p-4 border-b border-sand-200 dark:border-desertGold-500/15 bg-sand-100/70 dark:bg-dune-950/60 space-y-3">
+                        <h2 class="font-extrabold text-dune-900 dark:text-desertGold-300 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-terracotta-500"></i> فهرس السور (114)
+                        </h2>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-sand-500 text-sm"></i>
+                            <input type="text" id="surah-search" oninput="filterSurahs()" placeholder="ابحث باسم السورة أو رقمها..." class="w-full bg-white dark:bg-dune-900 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        </div>
+                    </div>
+
+                    <div id="surahs-loading" class="flex flex-col items-center justify-center py-12 gap-2">
+                        <div class="w-8 h-8 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                        <p class="text-xs text-dune-700/70 dark:text-sand-300/70">جاري تحميل فهرس السور...</p>
+                    </div>
+
+                    <div id="surah-list" class="overflow-y-auto flex-1 p-2 space-y-1"></div>
+                </div>
+
+                <!-- Reader Panel -->
+                <div class="lg:col-span-8 bg-white dark:bg-dune-900 rounded-3xl shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 overflow-hidden flex flex-col">
+                    <!-- Reader Header -->
+                    <div class="p-4 sm:p-5 bg-gradient-to-l from-dune-900 via-dune-800 to-terracotta-700 text-white space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 id="reader-surah-name" class="text-2xl font-bold font-amiri text-desertGold-300">اختر سورة للقراءة</h2>
+                                <p id="reader-surah-meta" class="text-xs text-sand-200/85 mt-0.5">القارئ: مشاري راشد العفاسي • اضغط على رقم أي آية لحفظ علامة مرجعية</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeFontSize(-2)" title="تصغير الخط" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm transition-colors">أ-</button>
+                                <button onclick="changeFontSize(2)" title="تكبير الخط" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-sm transition-colors">أ+</button>
+                                <button onclick="saveCurrentBookmark(1)" title="حفظ السورة كعلامة مرجعية" class="px-3.5 h-9 rounded-xl bg-desertGold-500/25 hover:bg-desertGold-500/40 border border-desertGold-300/40 text-desertGold-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                                    <i class="fa-regular fa-bookmark" id="save-bookmark-icon"></i>
+                                    <span class="hidden sm:inline">حفظ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Integrated Audio Player -->
+                        <div class="bg-dune-950/50 backdrop-blur-sm rounded-2xl p-2.5 flex items-center gap-3 border border-white/10">
+                            <div class="w-9 h-9 rounded-xl bg-desertGold-400 text-dune-950 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-headphones"></i>
+                            </div>
+                            <audio id="quran-audio" controls class="w-full" preload="none">
+                                متصفحك لا يدعم تشغيل الصوت.
+                            </audio>
+                        </div>
+                    </div>
+
+                    <!-- Ayat Area -->
+                    <div class="p-5 sm:p-8 min-h-[430px] max-h-[65vh] overflow-y-auto bg-sand-50 dark:bg-dune-950/70">
+                        <div id="ayat-loading" class="hidden flex-col items-center justify-center py-20 gap-3">
+                            <div class="w-10 h-10 border-4 border-desertGold-500/25 border-t-terracotta-500 rounded-full animate-spin"></div>
+                            <p class="text-sm text-dune-700 dark:text-sand-300">جاري تحميل الآيات الكريمة...</p>
+                        </div>
+
+                        <div id="ayat-empty" class="flex flex-col items-center justify-center py-20 text-center gap-3 text-sand-500">
+                            <i class="fa-solid fa-book-open text-5xl opacity-40"></i>
+                            <p class="text-sm font-semibold">اختر أي سورة من الفهرس لبدء القراءة والاستماع</p>
+                        </div>
+
+                        <div id="bismillah-header" class="hidden text-center mb-6 pb-4 border-b border-desertGold-500/25">
+                            <p class="quran-text text-2xl sm:text-3xl font-bold text-terracotta-600 dark:text-desertGold-300">
+                                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                            </p>
+                        </div>
+
+                        <div id="ayat-container" class="quran-text text-justify text-dune-900 dark:text-sand-100" style="font-size: 27px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 3. QIBLA COMPASS                                           -->
+        <!-- ========================================================== -->
+        <section id="tab-qibla" class="tab-section hidden tab-animate">
+            <div class="max-w-xl mx-auto bg-white dark:bg-dune-900 rounded-3xl p-6 sm:p-8 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 text-center space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-dune-900 dark:text-desertGold-300">اتجاه القبلة</h2>
+                    <p class="text-xs sm:text-sm text-dune-700/75 dark:text-sand-300/80 mt-1">
+                        حسب إحداثيات: <span id="qibla-city-label" class="font-bold text-terracotta-600 dark:text-desertGold-400">تكريت، العراق</span>
+                    </p>
+                </div>
+
+                <!-- Interactive Compass SVG -->
+                <div class="relative mx-auto w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+                    <!-- Outer ring -->
+                    <div id="compass-dial" class="relative w-full h-full rounded-full border-4 border-desertGold-500/50 bg-gradient-to-b from-sand-50 to-sand-200 dark:from-dune-950 dark:to-dune-800 shadow-desert-lg transition-transform duration-300 ease-out flex items-center justify-center">
+                        <!-- Cardinal Directions -->
+                        <span class="absolute top-3 font-extrabold text-sm text-terracotta-600 dark:text-desertGold-400">ش</span>
+                        <span class="absolute bottom-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">ج</span>
+                        <span class="absolute right-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">ق</span>
+                        <span class="absolute left-3 font-bold text-xs text-dune-700/70 dark:text-sand-300/70">غ</span>
+
+                        <!-- Decorative ticks ring -->
+                        <svg viewBox="0 0 200 200" class="w-full h-full p-2">
+                            <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" class="text-desertGold-500/50"/>
+                            <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" stroke-width="0.75" class="text-desertGold-500/30"/>
+                        </svg>
+
+                        <!-- Qibla Needle (rotates to Qibla angle) -->
+                        <div id="qibla-needle" class="absolute inset-0 flex items-center justify-center transition-transform duration-500 ease-out">
+                            <div class="relative w-2 h-full flex flex-col items-center">
+                                <!-- Kaaba indicator at tip -->
+                                <div class="mt-7 w-9 h-9 rounded-xl bg-dune-950 dark:bg-desertGold-400 text-desertGold-300 dark:text-dune-950 flex items-center justify-center shadow-gold-glow border border-desertGold-400">
+                                    <i class="fa-solid fa-kaaba text-base"></i>
+                                </div>
+                                <!-- Needle shaft -->
+                                <div class="w-1.5 flex-1 bg-gradient-to-b from-terracotta-500 to-desertGold-500 rounded-full -mt-1 mb-28"></div>
+                            </div>
+                        </div>
+
+                        <!-- Center Pivot -->
+                        <div class="absolute w-5 h-5 rounded-full bg-desertGold-500 border-2 border-white dark:border-dune-950 shadow"></div>
+                    </div>
+                </div>
+
+                <!-- Angle Readout -->
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3.5 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">زاوية القبلة من الشمال</p>
+                        <p id="qibla-angle-deg" class="text-2xl font-black text-terracotta-600 dark:text-desertGold-400 font-mono mt-0.5">--°</p>
+                    </div>
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3.5 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">اتجاه الهاتف (الحساس)</p>
+                        <p id="compass-heading-deg" class="text-2xl font-black text-dune-900 dark:text-sand-100 font-mono mt-0.5">--°</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="enableDeviceCompass()" id="enable-compass-btn" class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-terracotta-500 to-terracotta-600 text-white text-sm font-bold shadow hover:opacity-95 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> تفعيل حساس بوصلة الهاتف
+                    </button>
+                    <button onclick="useGPSLocation()" class="px-4 py-2.5 rounded-2xl bg-sand-200/70 dark:bg-dune-800 text-dune-900 dark:text-sand-100 text-sm font-bold hover:bg-sand-200 transition-colors">
+                        تحديث عبر GPS
+                    </button>
+                </div>
+                <p id="compass-status" class="text-xs text-dune-700/70 dark:text-sand-300/70">
+                    لأفضل دقة على الهاتف، ضع الجهاز بشكل أفقي واضغط على "تفعيل حساس بوصلة الهاتف".
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 4. MORNING & EVENING ADHKAR                                -->
+        <!-- ========================================================== -->
+        <section id="tab-adhkar" class="tab-section hidden tab-animate space-y-5">
+            <div class="bg-white dark:bg-dune-900 rounded-3xl p-5 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Tabs -->
+                <div class="flex bg-sand-100 dark:bg-dune-950 p-1 rounded-2xl border border-sand-300/60 dark:border-desertGold-500/15">
+                    <button onclick="switchAdhkarType('morning')" id="btn-adhkar-morning" class="px-5 py-2 rounded-xl text-sm font-bold transition-all bg-terracotta-500 text-white shadow flex items-center gap-2">
+                        <i class="fa-solid fa-sun"></i> أذكار الصباح
+                    </button>
+                    <button onclick="switchAdhkarType('evening')" id="btn-adhkar-evening" class="px-5 py-2 rounded-xl text-sm font-bold transition-all text-dune-700 dark:text-sand-200 flex items-center gap-2">
+                        <i class="fa-solid fa-moon"></i> أذكار المساء
+                    </button>
+                </div>
+
+                <!-- Progress & Reset -->
+                <div class="flex items-center gap-3 flex-1 sm:max-w-xs">
+                    <div class="flex-1">
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-dune-700 dark:text-sand-200">نسبة الإنجاز</span>
+                            <span id="adhkar-progress-text" class="text-terracotta-600 dark:text-desertGold-400">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-sand-200 dark:bg-dune-950 rounded-full overflow-hidden">
+                            <div id="adhkar-progress-bar" class="h-full bg-gradient-to-l from-desertGold-400 to-terracotta-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <button onclick="resetCurrentAdhkar()" title="إعادة تعيين الأذكار" class="w-10 h-10 rounded-xl bg-sand-100 dark:bg-dune-800 hover:bg-sand-200 dark:hover:bg-dune-700 text-dune-800 dark:text-desertGold-300 flex items-center justify-center transition-colors shrink-0">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Adhkar Cards List -->
+            <div id="adhkar-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 5. ADVANCED ELECTRONIC TASBIH                              -->
+        <!-- ========================================================== -->
+        <section id="tab-tasbih" class="tab-section hidden tab-animate">
+            <div class="max-w-lg mx-auto bg-white dark:bg-dune-900 rounded-3xl p-6 sm:p-8 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 text-center space-y-5">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-dune-900 dark:text-desertGold-300">المسبحة الإلكترونية</h2>
+                    <p class="text-xs sm:text-sm text-dune-700/75 dark:text-sand-300/75 mt-1">ألا بذكر الله تطمئن القلوب</p>
+                </div>
+
+                <!-- Dhikr Select + Custom Input -->
+                <div class="space-y-2.5">
+                    <select id="dhikr-select" onchange="onDhikrChange()" class="w-full bg-sand-100 dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-2xl px-4 py-3 text-center text-base font-bold text-dune-900 dark:text-desertGold-300 focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        <option value="سبحان الله">سبحان الله</option>
+                        <option value="الحمد لله">الحمد لله</option>
+                        <option value="الله أكبر">الله أكبر</option>
+                        <option value="لا إله إلا الله">لا إله إلا الله</option>
+                        <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
+                        <option value="اللهم صلِّ على محمد وآل محمد">اللهم صلِّ على محمد وآل محمد</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <input type="text" id="custom-dhikr-input" onkeydown="if(event.key==='Enter') addCustomDhikr()" placeholder="أضف ذكراً مخصصاً..." class="w-full bg-sand-50 dark:bg-dune-950 border border-sand-300 dark:border-desertGold-500/25 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-desertGold-500">
+                        <button onclick="addCustomDhikr()" class="px-4 py-2 rounded-xl bg-dune-800 dark:bg-desertGold-500 text-sand-50 dark:text-dune-950 text-sm font-bold shrink-0">إضافة</button>
+                    </div>
+                </div>
+
+                <!-- Big Circular Counter -->
+                <div class="py-3 flex justify-center">
+                    <button onclick="incrementTasbih()" class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full bg-gradient-to-br from-dune-800 via-dune-900 to-terracotta-700 text-sand-50 shadow-desert-lg border-[5px] border-desertGold-400/70 hover:border-desertGold-300 active:scale-95 transition-all flex flex-col items-center justify-center select-none">
+                        <span class="text-xs text-desertGold-300/90 mb-1">اضغط للتسبيح</span>
+                        <span id="tasbih-count" class="text-6xl sm:text-7xl font-black font-mono tracking-tight">0</span>
+                        <span id="tasbih-active-label" class="text-xs text-sand-200/80 mt-2 max-w-[160px] truncate">سبحان الله</span>
+                    </button>
+                </div>
+
+                <!-- Daily & Total Stats -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">إجمالي اليوم</p>
+                        <p id="tasbih-daily" class="text-2xl font-extrabold text-terracotta-600 dark:text-desertGold-400 font-mono">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-sand-100 dark:bg-dune-950 p-3 border border-sand-300/60 dark:border-desertGold-500/20">
+                        <p class="text-[11px] font-semibold text-dune-700/70 dark:text-sand-300/70">الإجمالي الكلي</p>
+                        <p id="tasbih-total" class="text-2xl font-extrabold text-dune-900 dark:text-sand-100 font-mono">0</p>
+                    </div>
+                </div>
+
+                <!-- Reset Buttons -->
+                <div class="flex items-center justify-center gap-3">
+                    <button onclick="resetTasbih()" class="px-5 py-2.5 rounded-xl bg-terracotta-500/15 hover:bg-terracotta-500/25 text-terracotta-600 dark:text-terracotta-400 text-sm font-bold transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> تصفير العداد
+                    </button>
+                    <button onclick="resetAllTasbih()" class="px-4 py-2.5 rounded-xl bg-sand-200/70 dark:bg-dune-800 hover:bg-sand-200 dark:hover:bg-dune-700 text-dune-800 dark:text-sand-200 text-sm font-bold transition-colors">
+                        تصفير الكلي
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-sand-50/95 dark:bg-dune-950/95 backdrop-blur-md border-t border-sand-300/80 dark:border-desertGold-500/20 shadow-[0_-6px_24px_rgba(36,25,17,0.12)]">
+        <div class="grid grid-cols-5 h-16">
+            <button onclick="switchTab('prayers')" id="nav-mob-prayers" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-terracotta-600 dark:text-desertGold-400 font-bold text-[11px]">
+                <i class="fa-solid fa-clock text-lg"></i><span>الصلاة</span>
+            </button>
+            <button onclick="switchTab('quran')" id="nav-mob-quran" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-book-quran text-lg"></i><span>القرآن</span>
+            </button>
+            <button onclick="switchTab('qibla')" id="nav-mob-qibla" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-compass text-lg"></i><span>القبلة</span>
+            </button>
+            <button onclick="switchTab('adhkar')" id="nav-mob-adhkar" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-sun text-lg"></i><span>الأذكار</span>
+            </button>
+            <button onclick="switchTab('tasbih')" id="nav-mob-tasbih" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-dune-700/60 dark:text-sand-300/60 font-medium text-[11px]">
+                <i class="fa-solid fa-fingerprint text-lg"></i><span>المسبحة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hidden Audio Element for Adhan -->
+    <audio id="adhan-audio" preload="none" src="https://www.islamcan.com/audio/adhan/azan2.mp3"></audio>
+
+    <script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('rimal3_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('rimal3_'+k,JSON.stringify(v))}catch{}};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const show=(id,on)=>{$(id).classList.toggle('hidden',!on);if(id.endsWith('loading'))$(id).classList.toggle('flex',on)};
+const CARD='rounded-3xl p-4 shadow-desert border border-sand-300/70 dark:border-desertGold-500/20 bg-white dark:bg-dune-900';
+function toast(t){const d=document.createElement('div');d.className='rounded-2xl bg-dune-900 text-sand-50 border border-desertGold-500 px-4 py-3 text-sm font-bold text-center';d.textContent=t;$('toast-container').append(d);setTimeout(()=>d.remove(),2800)}
+
+function switchTab(t){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+t));
+  document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.id==='nav-desk-'+t;['bg-gradient-to-l','from-desertGold-400','to-desertGold-500','text-dune-950','shadow'].forEach(c=>b.classList.toggle(c,on));b.classList.toggle('text-sand-200',!on)});
+  document.querySelectorAll('.mob-nav-btn').forEach(b=>{const on=b.id==='nav-mob-'+t;['text-terracotta-600','dark:text-desertGold-400','font-bold'].forEach(c=>b.classList.toggle(c,on));['text-dune-700/60','dark:text-sand-300/60'].forEach(c=>b.classList.toggle(c,!on))});
+  scrollTo(0,0)}
+function setTheme(d){document.documentElement.classList.toggle('dark',d);$('theme-icon').className=`fa-solid fa-${d?'sun':'moon'} text-lg`;save('dark',d)}
+function toggleTheme(){setTheme(!load('dark',false))}
+
+const XY={Tikrit:[34.61,43.68],Baghdad:[33.31,44.37],Basra:[30.51,47.78],Mosul:[36.34,43.13],Erbil:[36.19,44.01],Najaf:[32,44.34],Karbala:[32.62,44.02],Makkah:[21.42,39.83],Madinah:[24.47,39.61],Cairo:[30.04,31.24],Amman:[31.95,35.93],Riyadh:[24.71,46.68],Dubai:[25.2,55.27]};
+const NAMES={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+let place=load('place',['تكريت، العراق',34.61,43.68]),times,zone,day,qibla=0,req=0,fired='';
+const zoneNow=()=>new Date(new Date().toLocaleString('en-US',{timeZone:zone}));
+async function setPlace(p){
+  place=p;save('place',p);const id=++req;times=null;show('prayers-loading',true);$('prayers-grid').innerHTML='';
+  $('current-city-display').textContent=$('qibla-city-label').textContent=p[0];
+  const r=Math.PI/180,a=p[1]*r,d=(39.8262-p[2])*r,k=21.4225*r;
+  qibla=Math.round((Math.atan2(Math.sin(d),Math.cos(a)*Math.tan(k)-Math.sin(a)*Math.cos(d))/r+360)%360);
+  $('qibla-angle-deg').textContent=qibla+'°';$('qibla-needle').style.transform=`rotate(${qibla}deg)`;
+  try{const {data}=await get(`https://api.aladhan.com/v1/timings?latitude=${p[1]}&longitude=${p[2]}&method=3`);
+    if(id!==req)return;times=data.timings;zone=data.meta.timezone;day=zoneNow().getDate();
+    const h=data.date.hijri,g=data.date.gregorian;$('hijri-date').textContent=`${h.day} ${h.month.ar} ${h.year} هـ`;$('gregorian-date').textContent=g.date+' م';tick();
+  }catch{if(id===req)toast('تعذّر جلب الأوقات، تحقق من الاتصال')}
+  if(id===req)show('prayers-loading',false)}
+function tick(){
+  if(!times)return;const now=zoneNow();if(now.getDate()!==day)return setPlace(place);
+  const list=Object.keys(NAMES).map(k=>{const t=new Date(now);t.setHours(...times[k].slice(0,5).split(':').map(Number),0,0);return{k,t}});
+  const due=list.find(x=>x.k!=='Sunrise'&&now>=x.t&&now-x.t<30000);
+  if(due&&adhanOn&&fired!==day+due.k){fired=day+due.k;playAdhan('حان وقت '+NAMES[due.k])}
+  const n=list.find(x=>x.k!=='Sunrise'&&x.t>now)||{k:'Fajr',t:new Date(+list[0].t+864e5)},s=Math.floor((n.t-now)/1000);
+  $('next-prayer-name').textContent=NAMES[n.k];$('next-prayer-time-label').textContent='موعد الأذان: '+times[n.k];
+  $('countdown-timer').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+  $('prayers-grid').innerHTML=list.map(x=>`<div class="${CARD} text-center ${x.k===n.k?'next-prayer-pulse !border-desertGold-500':''}"><p class="font-bold">${NAMES[x.k]}</p><p class="text-2xl font-black text-terracotta-500 dark:text-desertGold-400">${times[x.k].slice(0,5)}</p></div>`).join('')}
+function onPresetCityChange(){const [c,,label]=$('city-preset').value.split('|');setPlace([label,...XY[c]])}
+async function searchCustomCity(){const q=$('custom-city-input').value.trim();if(!q)return;try{const c=(await get('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ar&name='+encodeURIComponent(q))).results[0];setPlace([c.name+'، '+(c.country||''),c.latitude,c.longitude])}catch{toast('لم نجد المدينة، جرّب اسمها بالإنجليزية')}}
+function useGPSLocation(){if(!navigator.geolocation)return toast('تحديد الموقع غير متاح');navigator.geolocation.getCurrentPosition(g=>setPlace(['موقعي الحالي',g.coords.latitude,g.coords.longitude]),()=>toast('تعذّر تحديد الموقع، تأكد من الإذن'),{timeout:10000})}
+let adhanOn=load('adhan',false);
+function bell(){$('adhan-toggle-text').textContent='الأذان: '+(adhanOn?'مفعّل':'متوقف');$('adhan-toggle-icon').className='fa-solid fa-'+(adhanOn?'bell':'bell-slash')}
+function toggleAdhanAlert(){adhanOn=!adhanOn;save('adhan',adhanOn);bell();if(adhanOn){const a=$('adhan-audio');a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>a.muted=false)}}
+function playAdhan(t){const a=$('adhan-audio');a.currentTime=0;a.muted=false;$('adhan-banner-title').textContent=t;show('adhan-playing-banner',true);a.onended=stopAdhanSound;a.play().catch(()=>toast(t))}
+function testAdhanSound(){playAdhan('تجربة صوت الأذان')}
+function stopAdhanSound(){$('adhan-audio').pause();show('adhan-playing-banner',false)}
+
+let surahs=[],cur=0,ayahs=[],size=load('size',27);
+function filterSurahs(){const plain=s=>s.normalize('NFD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/ٱ/g,'ا'),q=plain($('surah-search').value.trim());
+  $('surah-list').innerHTML=surahs.filter(s=>!q||plain(s.name).includes(q)||String(s.number)===q).map(s=>`<button onclick="openSurah(${s.number})" class="w-full flex justify-between items-center px-4 py-2.5 rounded-2xl hover:bg-desertGold-500/15"><span class="font-amiri text-lg">${s.name}</span><span class="text-xs">${s.number} | ${s.numberOfAyahs} آية</span></button>`).join('')}
+async function openSurah(n,goto){
+  cur=n;ayahs=[];$('ayat-container').innerHTML='';show('ayat-empty',false);show('bismillah-header',false);show('ayat-loading',true);
+  $('quran-audio').src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`;
+  try{const {data}=await get(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);if(n!==cur)return;ayahs=data.ayahs;
+    $('reader-surah-name').textContent=data.name;$('reader-surah-meta').textContent=`${data.revelationType==='Meccan'?'مكية':'مدنية'}، ${data.numberOfAyahs} آية`;
+    $('ayat-container').classList.add('quran-text');$('ayat-container').style.fontSize=size+'px';
+    $('ayat-container').innerHTML=ayahs.map(a=>`<span id="a${a.numberInSurah}">${a.text}<span class="ayah-marker" onclick="saveCurrentBookmark(${a.numberInSurah})">${a.numberInSurah}</span></span> `).join('');
+    const m=load('mark');if(goto&&m?.n===n)$('a'+m.a)?.scrollIntoView({block:'center'});
+  }catch{toast('تعذّر تحميل السورة')}
+  if(n===cur)show('ayat-loading',false)}
+function changeFontSize(d){size=Math.min(45,Math.max(21,size+d));save('size',size);$('ayat-container').style.fontSize=size+'px'}
+function saveCurrentBookmark(a){if(!cur)return toast('اختر سورة أولًا');save('mark',{n:cur,a,name:$('reader-surah-name').textContent});bookmark();toast('حُفظ موضع القراءة عند الآية '+a)}
+function bookmark(){const m=load('mark');show('home-bookmark-card',!!m);if(m)$('home-bookmark-text').textContent=`${m.name}، الآية ${m.a}`}
+function openBookmarkedSurah(){const m=load('mark');if(m){switchTab('quran');openSurah(m.n,true)}}
+
+let listening=false;
+function turn(e){const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h==null)return;
+  $('compass-heading-deg').textContent=Math.round(h)+'°';$('qibla-needle').style.transform=`rotate(${qibla-h}deg)`;$('compass-dial').style.transform=`rotate(${-h}deg)`;
+  if($('compass-dial').contains($('qibla-needle')))$('qibla-needle').style.transform=`rotate(${qibla}deg)`;
+  $('compass-status').textContent=Math.abs((qibla-h+540)%360-180)<5?'أنت الآن باتجاه القبلة':'دوّر الهاتف نحو السهم'}
+async function enableDeviceCompass(){try{if(window.DeviceOrientationEvent?.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return;if(!listening){listening=true;addEventListener('ondeviceorientationabsolute'in window?'deviceorientationabsolute':'deviceorientation',turn)}}catch{toast('البوصلة غير متاحة')}}
+
+const L='لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ';
+const COMMON=[['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',1],['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',3],['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',3],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100]];
+const ADHKAR={morning:[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '+L,1],['اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',1],...COMMON],evening:[['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '+L,1],['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',3],...COMMON]};
+let kind='morning',left=[];
+function switchAdhkarType(k){kind=k;left=ADHKAR[k].map(x=>x[1]);['morning','evening'].forEach(t=>{const b=$('btn-adhkar-'+t);b.style.outline=t===k?'3px solid #C29B48':'none'});drawAdhkar()}
+function drawAdhkar(){const done=left.filter(x=>!x).length;$('adhkar-progress-text').textContent=`${done} / ${left.length}`;$('adhkar-progress-bar').style.width=done/left.length*100+'%';
+  $('adhkar-list').innerHTML=ADHKAR[kind].map((x,i)=>`<div class="${CARD} space-y-3"><p class="font-amiri text-xl leading-loose">${x[0]}</p><button onclick="tapDhikr(${i})" class="w-full py-2 rounded-2xl font-bold ${left[i]?'bg-terracotta-500 text-white':'bg-desertGold-500/25'}">${left[i]?'المتبقي: '+left[i]:'تم'}</button></div>`).join('')}
+function tapDhikr(i){if(left[i]){left[i]--;drawAdhkar()}}
+function resetCurrentAdhkar(){switchAdhkarType(kind)}
+
+let count=0,total=load('total',0),daily=load('daily',{});const today=new Date().toDateString();if(daily.d!==today)daily={d:today,c:0};
+function beads(){$('tasbih-count').textContent=count;$('tasbih-daily').textContent=daily.c;$('tasbih-total').textContent=total;$('tasbih-active-label').textContent=$('dhikr-select').selectedOptions[0]?.textContent||'';save('total',total);save('daily',daily)}
+function incrementTasbih(){count++;total++;daily.c++;navigator.vibrate?.(count%33?20:200);beads()}
+function onDhikrChange(){count=0;beads()}
+function addDhikr(t){$('dhikr-select').add(new Option(t,t,false,true));onDhikrChange()}
+function addCustomDhikr(){const t=$('custom-dhikr-input').value.trim();if(!t)return;save('custom',[...load('custom',[]),t]);$('custom-dhikr-input').value='';addDhikr(t)}
+function resetTasbih(){count=0;beads()}
+function resetAllTasbih(){count=total=daily.c=0;beads()}
+
+setTheme(load('dark',false));bell();bookmark();setPlace(place);setInterval(tick,1000);switchAdhkarType(new Date().getHours()<12?'morning':'evening');
+load('custom',[]).forEach(t=>$('dhikr-select').add(new Option(t,t)));beads();
+get('https://api.alquran.cloud/v1/surah').then(r=>{surahs=r.data;show('surahs-loading',false);$('surahs-loading').classList.remove('flex');filterSurahs()}).catch(()=>{$('surahs-loading').textContent='تعذّر تحميل الفهرس'});
+</script>
+</body>
+</html>
