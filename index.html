@@ -968,5 +968,8 @@ function backup(){open_('النسخ الاحتياطي',`<p>يحفظ الختم�
 
 [['✨','أسماء الله الحسنى',names],['🧠','اختبار الحفظ',()=>test()],['🕋','العمرة والحج',hajj],['🧒','قسم الأطفال',kids],['💾','النسخ الاحتياطي',backup]].forEach(([e,t,f])=>{const b=h(`<button class="tile"><span>${e}</span>${t}</button>`);b.onclick=f;more.firstElementChild.append(b)});
 </script>
+<script>
+$('tab-sunan').lastElementChild.insertAdjacentHTML('beforeend',`<details class="py-2 border-b border-desertGold-500/20"><summary class="font-bold cursor-pointer">صلاة التراويح</summary><ul class="list-disc pr-5 mt-2 leading-loose">${['سنة مؤكدة في ليالي رمضان، وفضلها: «من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» (البخاري 37).','وقتها بعد صلاة العشاء وسنتها إلى الفجر.','تُصلى ركعتين ركعتين، وتسلّم بعد كل ركعتين، ويستريح المصلي بعد كل أربع.','عدد الركعات: 20 عند جمهور المذاهب الأربعة، ومن صلى 8 فحسن (البخاري 1147)، والأمر واسع.','تُختم بالوتر، وصلاتها جماعة في المسجد أفضل عند الجمهور، وتصح في البيت.','من صلى مع الإمام حتى ينصرف كُتب له قيام ليلة (الترمذي 806).'].map(x=>`<li>${x}</li>`).join('')}</ul></details>`);
+</script>
 </body>
 </html>
