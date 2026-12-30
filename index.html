@@ -749,5 +749,52 @@ $('ramadan').onclick=async()=>{sheet('<p>جارٍ التحميل</p>');try{
 
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script>
+document.head.append(h(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">`));
+document.head.append(h(`<style>.mpage{border:3px double #C29B48;border-radius:10px;padding:14px 10px;margin:0 0 14px;background:#FFFBF0;color:#1d140d;font-family:'Amiri Quran',Amiri,serif;line-height:2.3;text-align:justify;text-align-last:center;direction:rtl}.dark .mpage{background:#1f1710;color:#f3e9d8}.mname{border:2px solid #C29B48;border-radius:8px;text-align:center;margin:6px 0;background:#C29B4822}.mbas{text-align:center}.mnum{font-size:.7em;font-family:'Amiri Quran',Amiri,serif;text-align:center;border-top:1px solid #C29B4866;margin-top:8px}#ayat-container.quran-text{line-height:normal}</style>`));
+const ar=n=>n.toLocaleString('ar-EG',{useGrouping:false});
+function mushaf(list,surah){const pages={};list.forEach(a=>(pages[a.page]??=[]).push(a));
+  return Object.entries(pages).map(([p,items])=>`<div class="mpage">${items.map(a=>{const s=a.surah||surah;let t=a.text,head='';
+    if(a.numberInSurah===1){head=`<div class="mname">${s.name}</div>`;if(s.number!==1&&s.number!==9){head+=`<div class="mbas">${t.split(' ').slice(0,4).join(' ')}</div>`;t=t.split(' ').slice(4).join(' ')}}
+    return `${head}<span ${a.surah?'':`id="a${a.numberInSurah}"`}>${t} \u06DD${ar(a.numberInSurah)}</span> `}).join('')}<div class="mnum">${ar(+p)}</div></div>`).join('')}
+
+const prevOpen=openSurah;openSurah=async(n,g)=>{stop();await prevOpen(n,g);if(n!==cur||!ayahs.length)return;show('bismillah-header',false);
+  $('ayat-container').innerHTML=mushaf(ayahs,{number:n,name:$('reader-surah-name').textContent});const m=load('mark');if(g&&m?.n===n)$('a'+m.a)?.scrollIntoView({block:'center'})};
+readPage=async(p,to)=>{sheet('<p>جارٍ التحميل</p>');try{const d=(await get(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`)).data;
+  sheet(`<div style="font-size:${size}px">${mushaf(d.ayahs)}</div>`+(p<to?`<button id="knext" class="${BTN}">الصفحة التالية</button>`:''));if(p<to)$('knext').onclick=()=>readPage(p+1,to)}catch{sheet('<p>تعذّر تحميل الصفحة</p>')}};
+
+au.parentElement.style.display='none';
+const url=(f,s,a)=>`https://everyayah.com/data/${f}/${pad(s)}${pad(a)}.mp3`;
+let blob='',turnNo=0;
+function stop(){turnNo++;au.pause();$('playall').textContent='تشغيل السورة'}
+playAyah=async a=>{if(!cur||!ayahs[a-1])return;at=a;const mine=++turnNo,u=url($('reciter').value,cur,a);let src=u;
+  try{const r=await(await caches.open('rimal-audio')).match(u);if(r){URL.revokeObjectURL(blob);src=blob=URL.createObjectURL(await r.blob())}}catch{}
+  if(mine!==turnNo)return;au.src=src;au.play().catch(()=>stop());$('playall').textContent='إيقاف';
+  document.querySelectorAll('#ayat-container span[id^=a]').forEach(s=>s.style.background=s.id==='a'+a?'#C29B4844':'');$('a'+a)?.scrollIntoView({block:'nearest'})};
+au.onended=()=>{if(++plays<+$('repeat').value)return au.play();plays=0;at<ayahs.length?playAyah(at+1):stop()};
+$('playall').onclick=()=>{if($('playall').textContent==='إيقاف')return stop();plays=0;playAyah(1)};
+
+const store={};
+async function full(ed){if(store[ed])return store[ed];try{const r=await(await caches.open('rimal-text')).match('/'+ed);if(r)return store[ed]=(await r.json()).data.surahs}catch{}}
+const net=window.fetch.bind(window);
+window.fetch=async(u,o)=>{const m=String(u).match(/api\.alquran\.cloud\/v1\/(surah|page|ayah)\/([\d:]+)\/(quran-uthmani|ar\.muyassar)$/);
+  const q=m&&await full(m[3]);if(!q)return net(u,o);const [,type,id]=m;let data;
+  if(type==='surah')data=q[id-1];else if(type==='ayah'){const [s,a]=id.split(':');data=q[s-1].ayahs[a-1]}
+  else data={ayahs:q.flatMap(s=>s.ayahs.filter(a=>a.page===+id).map(a=>({...a,surah:s})))};
+  return new Response(JSON.stringify({data}))};
+
+$('ayat-loading').before(h(`<div class="px-3 pb-3 space-y-2"><div class="flex flex-wrap gap-2"><button id="dtext" class="${BTN}">تنزيل المصحف والتفسير</button><button id="dsura" class="${BTN}">تنزيل صوت السورة</button><button id="dall" class="${BTN}">تنزيل كل القرآن بصوت القارئ</button></div><p id="dstat" class="text-sm"></p></div>`));
+const say=t=>$('dstat').textContent=t;
+$('dtext').onclick=async()=>{say('جارٍ تنزيل المصحف');try{const c=await caches.open('rimal-text');for(const ed of['quran-uthmani','ar.muyassar']){const r=await net('https://api.alquran.cloud/v1/quran/'+ed);if(!r.ok)throw 0;await c.put('/'+ed,r)}say('المصحف والتفسير محفوظان على جهازك')}catch{say('تعذّر التنزيل، تحقق من الاتصال والمساحة')}};
+let busy=false,cancel=false,armed=false;
+async function download(list,btn){if(busy){cancel=true;return}busy=true;cancel=false;const label=btn.textContent,f=$('reciter').value;btn.textContent='إلغاء التنزيل';
+  try{navigator.storage?.persist?.();const c=await caches.open('rimal-audio');let i=0;
+    for(const [s,a] of list){if(cancel)break;const u=url(f,s,a);if(!await c.match(u)){const r=await net(u);if(!r.ok)throw 0;await c.put(u,r)}say(`تم ${++i} من ${list.length} آية`)}
+    say(cancel?'توقف التنزيل، ويُستكمل عند الضغط مجددًا':'اكتمل التنزيل')}catch{say('توقف التنزيل: تحقق من الاتصال والمساحة المتاحة')}
+  busy=false;btn.textContent=label}
+$('dsura').onclick=()=>cur&&download(ayahs.map(a=>[cur,a.numberInSurah]),$('dsura'));
+$('dall').onclick=async()=>{if(!busy&&!armed){armed=true;return say('الحجم كبير جدًا (قد يتجاوز 1 غيغابايت). استخدم واي فاي واضغط الزر مرة أخرى للتأكيد.')}armed=false;
+  if(busy){cancel=true;return}try{const q=(await get('https://api.alquran.cloud/v1/surah')).data;download(q.flatMap(s=>Array.from({length:s.numberOfAyahs},(_,i)=>[s.number,i+1])),$('dall'))}catch{say('تعذّر التنزيل')}};
+</script>
 </body>
 </html>
